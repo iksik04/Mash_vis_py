@@ -62,17 +62,16 @@ class RefContextController(QObject):
     # ------------------------------------------------------------------
     # Tuning
     # ------------------------------------------------------------------
-    @Slot()
-    def toggle_tuning(self) -> None:
+
+    def start_tuning(self) -> None:
+
         if self._state == self.TUNING:
-            self.close_session(resume_live=True)
+            self._log.mes("tuning already active; use cancel to stop")
             return
         if self._state == self.LOADED:
             self._log.mes("RefContext is loaded; change params to tune it")
             return
-        self.start_tuning()
-
-    def start_tuning(self) -> None:
+    
         frame = self._camera.last_frame
         if frame is None:
             self._log.err("no frame to freeze (camera not ready)")
@@ -174,7 +173,8 @@ class RefContextController(QObject):
             self._log.err(str(e))
             return
 
-        self._close_session_internal(resume_live=True)
+        self._close_session_internal(resume_live=False)
+        self._camera.pause()
         self._app_ctx.set_ref_context(ctx)
         self._set_state(self.LOADED)
 
@@ -245,13 +245,29 @@ class RefContextController(QObject):
         self._close_session_internal(resume_live=resume_live)
 
     def _close_session_internal(self, resume_live: bool) -> None:
+        prev = self._state
         if self._session is not None:
             self._session = None
-        if resume_live and self._state == self.TUNING:
+        if resume_live and prev in (self.TUNING, self.LOADED):
             self._camera.resume()
-        if self._state == self.TUNING:
+        if prev in (self.TUNING, self.LOADED):
             self._set_state(self.IDLE)
 
     # ------------------------------------------------------------------
     def _render_preview(self, canvas) -> None:
         self.preview_ready.emit(canvas)
+
+
+    @Slot()
+    def cancel(self) -> None:
+        """Закрыть текущую сессию/просмотр, вернуть live, состояние IDLE.
+
+        В LOADED загруженный контекст сбрасывается в None (ответ 2).
+        В IDLE — no-op (кнопка неактивна, защита).
+        """
+        if self._state == self.IDLE:
+            return
+        prev = self._state
+        self._close_session_internal(resume_live=True)
+        if prev == self.LOADED:
+            self._app_ctx.set_ref_context(None)

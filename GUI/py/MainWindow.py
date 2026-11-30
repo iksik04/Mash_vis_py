@@ -1,11 +1,11 @@
-from PySide6.QtWidgets import QMainWindow
+from PySide6.QtWidgets import QMainWindow, QFileDialog
 from PySide6.QtCore import Slot
+import os
 
 from ..main_wind import Ui_mainWindow
 from backend import constants as c
 
 from backend.forms.ref_context_form import RefContextForm, FormError
-from backend.forms.ref_context_form import RefContextForm
 
 
 from controllers.log_controller import LogController
@@ -61,6 +61,10 @@ class MainWindow(QMainWindow):
         self._ref_ctrl.set_seed_provider(self._read_params_from_form)
         self._ref_ctrl.set_form_provider(self._build_ref_context_form)
 
+        self._ref_ctrl.loaded.connect(self._on_ref_loaded)
+        self._ref_ctrl.state_changed.connect(self._on_ref_state_changed)
+        self.ui.cancelRefContext_btn.setEnabled(False)
+
         self._connect_signals()
         self._setup_initial_state()
         self._camera.start()
@@ -85,10 +89,11 @@ class MainWindow(QMainWindow):
         )
 
         # --- RefContext buttons ---
-        self.ui.select_RefContext_params_btn.clicked.connect(self._ref_ctrl.toggle_tuning)
+        self.ui.select_RefContext_params_btn.clicked.connect(self._ref_ctrl.start_tuning)
+        self.ui.cancelRefContext_btn.clicked.connect(self._ref_ctrl.cancel)
         self.ui.saveRefContext_btn.clicked.connect(self._ref_ctrl.save) 
         self.ui.loadRefContext_btn.clicked.connect(self._on_load_refcontext)
-        
+
         # --- ROI buttons ---
         self.ui.addROI_btn.clicked.connect(self._on_add_roi)
         self.ui.copyROI_btn.clicked.connect(self._on_copy_roi)
@@ -114,13 +119,29 @@ class MainWindow(QMainWindow):
     def _on_refcontext_rois_btn_clicked(self, page_id: int):
         self.ui.RefContext_ROI_stacked.setCurrentIndex(page_id)
 
+    @Slot(str)
+    def _on_ref_loaded(self, path: str):
+        self.ui.RefContext_filename_edit.setText(os.path.basename(path))
+
+    @Slot(str)
+    def _on_ref_state_changed(self, state: str):
+        self.ui.cancelRefContext_btn.setEnabled(
+            state in (RefContextController.TUNING, RefContextController.LOADED)
+        )
     # ------------------------------------------------------------------
     # RefContext handlers
     # ------------------------------------------------------------------
     @Slot()
     def _on_load_refcontext(self):
-        """"""
-        self._log.mes("load_refcontext_btn (todo)")
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Load RefContext",
+            c.REF_CONTEXTS_DIR,
+            "RefContext JSON (*.json);;All files (*)",
+        )
+        if not path:
+            return
+        self._ref_ctrl.load(path)
 
     @Slot()
     def _on_field_changed(self):

@@ -222,6 +222,18 @@ class Ui_mainWindow(object):
 
         self.horizontalLayout_2.addWidget(self.saveRefContext_btn)
 
+        self.cancelRefContext_btn = QPushButton(self.RefContext_settings_bar)
+        self.cancelRefContext_btn.setObjectName(u"cancelRefContext_btn")
+        sizePolicy6.setHeightForWidth(self.cancelRefContext_btn.sizePolicy().hasHeightForWidth())
+        self.cancelRefContext_btn.setSizePolicy(sizePolicy6)
+        self.cancelRefContext_btn.setMinimumSize(QSize(50, 0))
+        self.cancelRefContext_btn.setMaximumSize(QSize(50, 16777215))
+        icon2 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.ApplicationExit))
+        self.cancelRefContext_btn.setIcon(icon2)
+        self.cancelRefContext_btn.setIconSize(QSize(30, 30))
+
+        self.horizontalLayout_2.addWidget(self.cancelRefContext_btn)
+
         self.horizontalSpacer_4 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.horizontalLayout_2.addItem(self.horizontalSpacer_4)
@@ -309,8 +321,8 @@ class Ui_mainWindow(object):
         self.select_RefContext_params_btn.setSizePolicy(sizePolicy8)
         self.select_RefContext_params_btn.setMinimumSize(QSize(20, 20))
         self.select_RefContext_params_btn.setMaximumSize(QSize(20, 20))
-        icon2 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.DocumentProperties))
-        self.select_RefContext_params_btn.setIcon(icon2)
+        icon3 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.DocumentProperties))
+        self.select_RefContext_params_btn.setIcon(icon3)
         self.select_RefContext_params_btn.setIconSize(QSize(10, 10))
 
         self.horizontalLayout_9.addWidget(self.select_RefContext_params_btn)
@@ -427,8 +439,8 @@ class Ui_mainWindow(object):
         self.addROI_btn.setSizePolicy(sizePolicy6)
         self.addROI_btn.setMinimumSize(QSize(50, 0))
         self.addROI_btn.setMaximumSize(QSize(50, 16777215))
-        icon3 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.ListAdd))
-        self.addROI_btn.setIcon(icon3)
+        icon4 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.ListAdd))
+        self.addROI_btn.setIcon(icon4)
         self.addROI_btn.setIconSize(QSize(30, 30))
 
         self.horizontalLayout_4.addWidget(self.addROI_btn)
@@ -439,8 +451,8 @@ class Ui_mainWindow(object):
         self.copyROI_btn.setSizePolicy(sizePolicy6)
         self.copyROI_btn.setMinimumSize(QSize(50, 0))
         self.copyROI_btn.setMaximumSize(QSize(50, 16777215))
-        icon4 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.EditCopy))
-        self.copyROI_btn.setIcon(icon4)
+        icon5 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.EditCopy))
+        self.copyROI_btn.setIcon(icon5)
         self.copyROI_btn.setIconSize(QSize(30, 30))
 
         self.horizontalLayout_4.addWidget(self.copyROI_btn)
@@ -451,8 +463,8 @@ class Ui_mainWindow(object):
         self.delROI_btn.setSizePolicy(sizePolicy6)
         self.delROI_btn.setMinimumSize(QSize(48, 0))
         self.delROI_btn.setMaximumSize(QSize(50, 16777215))
-        icon5 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.EditDelete))
-        self.delROI_btn.setIcon(icon5)
+        icon6 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.EditDelete))
+        self.delROI_btn.setIcon(icon6)
         self.delROI_btn.setIconSize(QSize(30, 30))
 
         self.horizontalLayout_4.addWidget(self.delROI_btn)
@@ -549,6 +561,7 @@ class Ui_mainWindow(object):
         self.ROIs_page_btn.setText(QCoreApplication.translate("mainWindow", u"ROIs", None))
         self.loadRefContext_btn.setText("")
         self.saveRefContext_btn.setText("")
+        self.cancelRefContext_btn.setText("")
         self.label_3.setText(QCoreApplication.translate("mainWindow", u"Filename:", None))
         self.label_4.setText(QCoreApplication.translate("mainWindow", u"Ref_img_name:", None))
         self.label_5.setText(QCoreApplication.translate("mainWindow", u"Ref_bin_img_name:", None))
