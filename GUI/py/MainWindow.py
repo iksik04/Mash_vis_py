@@ -2,15 +2,18 @@ from PySide6.QtWidgets import QMainWindow
 from PySide6.QtCore import Slot
 
 from ..main_wind import Ui_mainWindow
-from backend.sessions.ref_context_session import RefContextSession
-from backend import json_process as js
 from backend import constants as c
 
 from backend.forms.ref_context_form import RefContextForm, FormError
+from backend.forms.ref_context_form import RefContextForm
+
 
 from controllers.log_controller import LogController
-from frontend.widgets.log_panel import LogPanel
+from controllers.app_context import AppContext
+from controllers.ref_context_controller import RefContextController
 from controllers.camera_controller import CameraController
+
+from frontend.widgets.log_panel import LogPanel
 from frontend.widgets.preview_view import PreviewView
 from frontend.widgets.linked_int_field import LinkedIntField, LinkedIntFieldRegistry
 
@@ -45,7 +48,18 @@ class MainWindow(QMainWindow):
         self._fields.field("bin_threshold").value_changed.connect(self._on_field_changed)
         self._fields.field("min_contour_len").value_changed.connect(self._on_field_changed)
 
-        self._ref_session: RefContextSession | None = None
+        self._app_ctx = AppContext(self)
+        self._ref_ctrl = RefContextController(
+            log=self._log_ctrl,
+            app_ctx=self._app_ctx,
+            camera=self._camera,
+            parent=self,
+        )
+        self._ref_ctrl.preview_ready.connect(self._preview.set_frame)
+        self._ref_ctrl.params_applied.connect(self._on_params_applied)
+
+        self._ref_ctrl.set_seed_provider(self._read_params_from_form)
+        self._ref_ctrl.set_form_provider(self._build_ref_context_form)
 
         self._connect_signals()
         self._setup_initial_state()
@@ -71,12 +85,10 @@ class MainWindow(QMainWindow):
         )
 
         # --- RefContext buttons ---
+        self.ui.select_RefContext_params_btn.clicked.connect(self._ref_ctrl.toggle_tuning)
+        self.ui.saveRefContext_btn.clicked.connect(self._ref_ctrl.save) 
         self.ui.loadRefContext_btn.clicked.connect(self._on_load_refcontext)
-        self.ui.saveRefContext_btn.clicked.connect(self._on_save_refcontext)
-        self.ui.select_RefContext_params_btn.clicked.connect(
-            self._on_select_refcontext_params
-        )
-
+        
         # --- ROI buttons ---
         self.ui.addROI_btn.clicked.connect(self._on_add_roi)
         self.ui.copyROI_btn.clicked.connect(self._on_copy_roi)
@@ -108,74 +120,37 @@ class MainWindow(QMainWindow):
     @Slot()
     def _on_load_refcontext(self):
         """"""
-        self._log.mes("load_refcontext_btn")
+        self._log.mes("load_refcontext_btn (todo)")
 
     @Slot()
     def _on_field_changed(self):
-        bt = self._fields.value("bin_threshold")
-        ml = self._fields.value("min_contour_len")
-        self._on_ref_params_changed(bt=bt, ml=ml)
+        self._ref_ctrl.update_params(
+            bt=self._fields.value("bin_threshold"),
+            ml=self._fields.value("min_contour_len"),
+        )
 
-    @Slot()
-    def _on_select_refcontext_params(self):
-        """
-        Start interactive RefContext tuning:
-        1) freeze live feed
-        2) seed params from the form (or defaults)
-        3) rebuild + preview
-        """
-        if self._ref_session is not None:
-            self._log.mes("RefContext session already active")
-            return
+    def _read_params_from_form(self) -> tuple[int, int]:
+        return (
+            self._fields.value("bin_threshold"),
+            self._fields.value("min_contour_len"),
+        )
 
-        # last frame is what main_img currently shows; store it
-        frame = self._camera.last_frame
-        if frame is None:
-            self._log.err("no frame to freeze (camera not ready)")
-            return
+    def _build_ref_context_form(self, default_bt: int, default_ml: int) -> RefContextForm:
+        return RefContextForm.from_strings(
+            json_name=self.ui.RefContext_filename_edit.text(),
+            ref_img_name=self.ui.ref_img_name_edit.text(),
+            ref_bin_img_name=self.ui.ref_bin_img_name_edit.text(),
+            bt_txt=self.ui.Ref_context_bin_thereshold_edit.text(),
+            ml_txt=self.ui.RefContext_min_contour_length_edit.text(),
+            default_bt=default_bt,
+            default_ml=default_ml,
+        )
 
-        self._freeze_live()
+    @Slot(int, int)
+    def _on_params_applied(self, bt: int, ml: int):
+        self._fields.field("bin_threshold").set_value(bt, emit=False)
+        self._fields.field("min_contour_len").set_value(ml, emit=False)
 
-        try:
-            session = RefContextSession(frame)
-        except Exception as e:
-            self._unfreeze_live()
-            self._log.err(str(e))
-            return
-
-        # seed from form fields if they have values, else keep defaults
-        bt = self._fields.value("bin_threshold")
-        ml = self._fields.value("min_contour_len")
-        try:
-            session.set_params(bt, ml)
-        except Exception as e:
-            self._log.err(str(e))
-
-        self._ref_session = session
-        self._render_ref_preview()
-        self._log.mes(f"RefContext session started (bin={...}, min_len={...})")
-        
-    def _on_ref_params_changed(self, bt: int, ml: int):
-        """1) reprocess with the new params; render to screen."""
-        if self._ref_session is None:
-            return
-
-        try:
-            changed = self._ref_session.set_params(bt, ml)
-        except Exception as e:
-            self._log.err(str(e))
-            return
-
-        if not changed:
-            return
-        
-        self._render_ref_preview()
-
-    def _render_ref_preview(self):
-        if self._ref_session is None:
-            return
-        canvas = self._ref_session.preview_canvas()   # BGR
-        self._preview.set_frame(canvas)
     # ------------------------------------------------------------------
     # ROI handlers
     # ------------------------------------------------------------------
@@ -206,50 +181,3 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         self._camera.stop()
         super().closeEvent(event)
-
-    def _freeze_live(self):
-        self._camera.pause()
-
-    def _unfreeze_live(self):
-        self._camera.resume()
-
-    def _close_ref_session(self, resume_live: bool = True):
-        self._ref_session = None
-        if resume_live:
-            self._unfreeze_live()
-
-
-    @Slot()
-    def _on_save_refcontext(self):
-        if self._ref_session is None:
-            self._log.err("save_refcontext: no active session (click 'select params' first)")
-            return
-
-        try:
-            form = RefContextForm.from_strings(
-                json_name=self.ui.RefContext_filename_edit.text(),
-                ref_img_name=self.ui.ref_img_name_edit.text(),
-                ref_bin_img_name=self.ui.ref_bin_img_name_edit.text(),
-                bt_txt=self.ui.Ref_context_bin_thereshold_edit.text(),
-                ml_txt=self.ui.RefContext_min_contour_length_edit.text(),
-                default_bt=self._ref_session.bin_threshold,
-                default_ml=self._ref_session.min_contour_len,
-            )
-        except FormError as e:
-            self._log.err(f"save_refcontext: {e.message} ({e.field})")
-            return
-
-        try:
-            path = js.save_ref_context(
-                self._ref_session.context,
-                output_dir=c.REF_CONTEXTS_DIR,
-                json_name=form.json_name,
-                ref_img_name=form.ref_img_name,
-                ref_bin_img_name=form.ref_bin_img_name,
-            )
-        except Exception as e:
-            self._log.err(str(e))
-            return
-
-        self._log.mes(f"saved RefContext -> {path}")
-        self._close_ref_session()

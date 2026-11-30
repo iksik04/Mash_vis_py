@@ -35,14 +35,15 @@ class LinkedIntField(QObject):
     def value(self) -> int:
         return self._value
 
-    def set_value(self, v: int) -> None:
+    def set_value(self, v: int, emit: bool = True) -> None:
         new = self._clamp(v)
         if new == self._value:
             self._sync_widgets(emit=False)
             return
         self._value = new
         self._sync_widgets(emit=False)
-        self.value_changed.emit(self._value)
+        if emit:
+            self.value_changed.emit(self._value)
 
     # ------------------------------------------------------------------
     def _clamp(self, v) -> int:
