@@ -8,6 +8,8 @@ from backend import json_process as js
 from backend import constants as c
 
 from frontend.qt_image import cv2qt_img, scale_pixmap
+from controllers.log_controller import LogController
+from frontend.widgets.log_panel import LogPanel
 
 
 class MainWindow(QMainWindow):
@@ -15,6 +17,10 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.ui = Ui_mainWindow()
         self.ui.setupUi(self)
+
+        self._log_ctrl = LogController(self)
+        self._log = LogPanel(self.ui.log_bar_panel)
+        self._log_ctrl.log.connect(self._log.append)
 
         self._show_live = True
         self._last_frame = None
@@ -101,7 +107,7 @@ class MainWindow(QMainWindow):
     @Slot()
     def _on_load_refcontext(self):
         """"""
-        self.ui.log_bar_panel.appendPlainText("load_refcontext_btn")
+        self._log.mes("load_refcontext_btn")
 
     @Slot()
     def _on_select_refcontext_params(self):
@@ -112,17 +118,13 @@ class MainWindow(QMainWindow):
         3) rebuild + preview
         """
         if self._ref_session is not None:
-            self.ui.log_bar_panel.appendPlainText(
-                "--MES: RefContext session already active"
-            )
+            self._log.mes("RefContext session already active")
             return
 
         # last frame is what main_img currently shows; store it
         frame = self._last_frame
         if frame is None:
-            self.ui.log_bar_panel.appendPlainText(
-                "--ERR: no frame to freeze (camera not ready)"
-            )
+            self._log.err("no frame to freeze (camera not ready)")
             return
 
         self._freeze_live()
@@ -131,7 +133,7 @@ class MainWindow(QMainWindow):
             session = RefContextSession(frame)
         except Exception as e:
             self._unfreeze_live()
-            self.ui.log_bar_panel.appendPlainText(f"--ERR: {e}")
+            self._log.err(str(e))
             return
 
         # seed from form fields if they have values, else keep defaults
@@ -142,14 +144,11 @@ class MainWindow(QMainWindow):
         try:
             session.set_params(bt, ml)
         except Exception as e:
-            self.ui.log_bar_panel.appendPlainText(f"--ERR: {e}")
+            self._log.err(str(e))
 
         self._ref_session = session
         self._render_ref_preview()
-        self.ui.log_bar_panel.appendPlainText(
-            f"--MES: RefContext session started "
-            f"(bin={session.bin_threshold}, min_len={session.min_contour_len})"
-        )
+        self._log.mes(f"RefContext session started (bin={...}, min_len={...})")
 
     @Slot(int)
     def _on_Ref_context_bin_thereshold_slider_changed(self, value: int):
@@ -203,7 +202,7 @@ class MainWindow(QMainWindow):
         try:
             changed = self._ref_session.set_params(bt, ml)
         except Exception as e:
-            self.ui.log_bar_panel.appendPlainText(f"--ERR: {e}")
+            self._log.err(str(e))
             return
 
         if not changed:
@@ -225,22 +224,22 @@ class MainWindow(QMainWindow):
     @Slot()
     def _on_add_roi(self):
         """"""
-        self.ui.log_bar_panel.appendPlainText("add_roi_btn")
+        self._log.mes("add_roi_btn")
 
     @Slot()
     def _on_copy_roi(self):
         """"""
-        self.ui.log_bar_panel.appendPlainText("copy_roi_btn")
+        self._log.mes("copy_roi_btn")
 
     @Slot()
     def _on_delete_roi(self):
         """"""
-        self.ui.log_bar_panel.appendPlainText("delete_roi_btn")
+        self._log.mes("delete_roi_btn")
 
     @Slot()
     def _on_save_roi(self):
         """"""
-        self.ui.log_bar_panel.appendPlainText("save_roi_btn")
+        self._log.mes("save_roi_btn")
 
     @Slot(object)
     def _on_frame_ready(self, frame):
@@ -254,7 +253,7 @@ class MainWindow(QMainWindow):
 
     @Slot(str)
     def _on_camera_error(self, msg: str):
-        self.ui.log_bar_panel.appendPlainText(msg)
+        self._log.err(msg)
 
     def closeEvent(self, event):
         self.camera.stop()
@@ -280,19 +279,14 @@ class MainWindow(QMainWindow):
         try:
             return int(txt)
         except ValueError:
-            self.ui.log_bar_panel.appendPlainText(
-                f"--WARN: cannot parse int from '{txt}', using {default}"
-            )
+            self._log.warn(f"cannot parse int from '{txt}', using {default}")
             return default
 
 
     @Slot()
     def _on_save_refcontext(self):
         if self._ref_session is None:
-            self.ui.log_bar_panel.appendPlainText(
-                "--ERR: save_refcontext: no active session "
-                "(click 'select params' first)"
-            )
+            self._log.err("save_refcontext: no active session (click 'select params' first)")
             return
 
         json_name  = self.ui.RefContext_filename_edit.text().strip() \
@@ -319,8 +313,8 @@ class MainWindow(QMainWindow):
                 ref_bin_img_name=ref_bin,
             )
         except Exception as e:
-            self.ui.log_bar_panel.appendPlainText(f"--ERR: {e}")
+            self._log.err(str(e))
             return
 
-        self.ui.log_bar_panel.appendPlainText(f"--MES: saved RefContext -> {path}")
+        self._log.mes(f"saved RefContext -> {path}")
         self._close_ref_session()
