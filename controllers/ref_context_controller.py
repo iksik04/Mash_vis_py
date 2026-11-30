@@ -42,6 +42,8 @@ class RefContextController(QObject):
         self._camera = camera
         self._state = self.IDLE
         self._session: RefContextSession | None = None
+        self._seed_provider = None
+        self._form_provider = None
 
     # ------------------------------------------------------------------
     @property
@@ -103,12 +105,24 @@ class RefContextController(QObject):
             f"(bin={session.bin_threshold}, min_len={session.min_contour_len})"
         )
 
+    @Slot()
+    def cancel(self) -> None:
+        """Закрыть текущую сессию/просмотр, вернуть live, состояние IDLE.
+
+        В LOADED загруженный контекст сбрасывается в None (ответ 2).
+        В IDLE — no-op (кнопка неактивна, защита).
+        """
+        if self._state == self.IDLE:
+            return
+        prev = self._state
+        self._close_session_internal(resume_live=True)
+        if prev == self.LOADED:
+            self._app_ctx.set_ref_context(None)
+
     def _seed_params(self, session: RefContextSession) -> tuple[int, int]:
         if self._seed_provider is None:
             return session.bin_threshold, session.min_contour_len
         return self._seed_provider()
-
-    _seed_provider = None
 
     def set_seed_provider(self, provider) -> None:
         """provider() -> (bt, ml) из формы. Вызывается при старте сессии."""
@@ -225,7 +239,6 @@ class RefContextController(QObject):
         self.saved.emit(path)
         self.close_session(resume_live=True)
 
-    _form_provider = None
 
     def set_form_provider(self, provider) -> None:
         """provider(default_bt, default_ml) -> RefContextForm (или FormError)."""
@@ -256,18 +269,3 @@ class RefContextController(QObject):
     # ------------------------------------------------------------------
     def _render_preview(self, canvas) -> None:
         self.preview_ready.emit(canvas)
-
-
-    @Slot()
-    def cancel(self) -> None:
-        """Закрыть текущую сессию/просмотр, вернуть live, состояние IDLE.
-
-        В LOADED загруженный контекст сбрасывается в None (ответ 2).
-        В IDLE — no-op (кнопка неактивна, защита).
-        """
-        if self._state == self.IDLE:
-            return
-        prev = self._state
-        self._close_session_internal(resume_live=True)
-        if prev == self.LOADED:
-            self._app_ctx.set_ref_context(None)

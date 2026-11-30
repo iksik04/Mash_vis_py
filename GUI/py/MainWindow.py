@@ -5,7 +5,7 @@ import os
 from ..main_wind import Ui_mainWindow
 from backend import constants as c
 
-from backend.forms.ref_context_form import RefContextForm, FormError
+from backend.forms.ref_context_form import RefContextForm
 
 
 from controllers.log_controller import LogController
@@ -175,25 +175,37 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------
     # ROI handlers
     # ------------------------------------------------------------------
+    def _require_ref_context(self) -> bool:
+        if self._app_ctx.ref_context is None:
+            self._log.err(
+                "ROI operation: no active RefContext (save or load one first)"
+            )
+            return False
+        return True
+
     @Slot()
     def _on_add_roi(self):
-        """"""
-        self._log.mes("add_roi_btn")
+        if not self._require_ref_context():
+            return
+        self._log.mes("add_roi_btn (todo)")
 
     @Slot()
     def _on_copy_roi(self):
-        """"""
-        self._log.mes("copy_roi_btn")
+        if not self._require_ref_context():
+            return
+        self._log.mes("copy_roi_btn (todo)")
 
     @Slot()
     def _on_delete_roi(self):
-        """"""
-        self._log.mes("delete_roi_btn")
+        if not self._require_ref_context():
+            return
+        self._log.mes("delete_roi_btn (todo)")
 
     @Slot()
     def _on_save_roi(self):
-        """"""
-        self._log.mes("save_roi_btn")
+        if not self._require_ref_context():
+            return
+        self._log.mes("save_roi_btn (todo)")
 
     @Slot(str)
     def _on_camera_error(self, msg: str):
