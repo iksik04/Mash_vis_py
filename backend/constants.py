@@ -49,5 +49,10 @@ ROI_CONTOUR_MIN_LEN_RANGE = 5000
 REF_CONTEXT_BIN_THRESHOLD   = 127
 REF_CONTEXT_MIN_CONTOUR_LEN = 500
 
+# RefContext param ranges (C10: no magic numbers in handlers)
+BT_MIN = 0
+BT_MAX = 255
+ML_MIN = 0
+ML_MAX = 10**9
 # Allowlists
 OCR_TEST_ALLOWLIST = "1234567890CPTFA/"

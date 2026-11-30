@@ -36,14 +36,28 @@ class RefContextSession:
     def set_params(self, bin_threshold: int, min_contour_len: int) -> bool:
         """
         Update params and rebuild. Returns True if the params actually changed.
+
+        If rebuild fails (e.g. no contours pass the min-length filter),
+        params and the previous context are restored and the exception is
+        re-raised, so the session never stays in an inconsistent state.
         """
         bt = int(bin_threshold)
         ml = int(min_contour_len)
         if bt == self.bin_threshold and ml == self.min_contour_len:
             return False
+
+        old_bt, old_ml, old_ctx = (
+            self.bin_threshold, self.min_contour_len, self._context
+        )
         self.bin_threshold = bt
         self.min_contour_len = ml
-        self.rebuild()
+        try:
+            self.rebuild()
+        except Exception:
+            self.bin_threshold = old_bt
+            self.min_contour_len = old_ml
+            self._context = old_ctx
+            raise
         return True
 
     def rebuild(self) -> ip.RefImgContext:
