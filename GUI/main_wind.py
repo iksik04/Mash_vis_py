@@ -478,6 +478,28 @@ class Ui_mainWindow(object):
 
         self.horizontalLayout_4.addWidget(self.saveROI_btn)
 
+        self.loadROIs_btn = QPushButton(self.ROI_settings_bar)
+        self.loadROIs_btn.setObjectName(u"loadROIs_btn")
+        sizePolicy6.setHeightForWidth(self.loadROIs_btn.sizePolicy().hasHeightForWidth())
+        self.loadROIs_btn.setSizePolicy(sizePolicy6)
+        self.loadROIs_btn.setMinimumSize(QSize(50, 0))
+        self.loadROIs_btn.setMaximumSize(QSize(50, 16777215))
+        self.loadROIs_btn.setIcon(icon)
+        self.loadROIs_btn.setIconSize(QSize(30, 30))
+
+        self.horizontalLayout_4.addWidget(self.loadROIs_btn)
+
+        self.cancelROI_btn = QPushButton(self.ROI_settings_bar)
+        self.cancelROI_btn.setObjectName(u"cancelROI_btn")
+        sizePolicy6.setHeightForWidth(self.cancelROI_btn.sizePolicy().hasHeightForWidth())
+        self.cancelROI_btn.setSizePolicy(sizePolicy6)
+        self.cancelROI_btn.setMinimumSize(QSize(50, 0))
+        self.cancelROI_btn.setMaximumSize(QSize(50, 16777215))
+        self.cancelROI_btn.setIcon(icon2)
+        self.cancelROI_btn.setIconSize(QSize(30, 30))
+
+        self.horizontalLayout_4.addWidget(self.cancelROI_btn)
+
         self.horizontalSpacer_3 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.horizontalLayout_4.addItem(self.horizontalSpacer_3)
@@ -490,7 +512,7 @@ class Ui_mainWindow(object):
         self.scrollArea_2.setWidgetResizable(True)
         self.scrollAreaWidgetContents_2 = QWidget()
         self.scrollAreaWidgetContents_2.setObjectName(u"scrollAreaWidgetContents_2")
-        self.scrollAreaWidgetContents_2.setGeometry(QRect(0, 0, 542, 449))
+        self.scrollAreaWidgetContents_2.setGeometry(QRect(0, 0, 542, 465))
         self.verticalLayout_8 = QVBoxLayout(self.scrollAreaWidgetContents_2)
         self.verticalLayout_8.setObjectName(u"verticalLayout_8")
         self.verticalLayout_8.setContentsMargins(0, 0, 0, 0)
@@ -538,7 +560,7 @@ class Ui_mainWindow(object):
         self.scrollArea.setWidgetResizable(True)
         self.scrollAreaWidgetContents = QWidget()
         self.scrollAreaWidgetContents.setObjectName(u"scrollAreaWidgetContents")
-        self.scrollAreaWidgetContents.setGeometry(QRect(0, 0, 1738, 241))
+        self.scrollAreaWidgetContents.setGeometry(QRect(0, 0, 1738, 225))
         self.verticalLayout_7 = QVBoxLayout(self.scrollAreaWidgetContents)
         self.verticalLayout_7.setSpacing(0)
         self.verticalLayout_7.setObjectName(u"verticalLayout_7")
@@ -588,6 +610,8 @@ class Ui_mainWindow(object):
         self.copyROI_btn.setText("")
         self.delROI_btn.setText("")
         self.saveROI_btn.setText("")
+        self.loadROIs_btn.setText("")
+        self.cancelROI_btn.setText("")
         self.label_2.setText(QCoreApplication.translate("mainWindow", u"Filename:", None))
     # retranslateUi
 

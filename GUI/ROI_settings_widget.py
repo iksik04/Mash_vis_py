@@ -74,11 +74,11 @@ class Ui_ROI_settings_widget(object):
 
         self.horizontalLayout_6.addWidget(self.label_3)
 
-        self.lineEdit = QLineEdit(self.widget_2)
-        self.lineEdit.setObjectName(u"lineEdit")
-        self.lineEdit.setMaximumSize(QSize(100, 16777215))
+        self.ROI_offset_x_edit = QLineEdit(self.widget_2)
+        self.ROI_offset_x_edit.setObjectName(u"ROI_offset_x_edit")
+        self.ROI_offset_x_edit.setMaximumSize(QSize(100, 16777215))
 
-        self.horizontalLayout_6.addWidget(self.lineEdit)
+        self.horizontalLayout_6.addWidget(self.ROI_offset_x_edit)
 
         self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
@@ -95,16 +95,16 @@ class Ui_ROI_settings_widget(object):
         self.widget_4.setMaximumSize(QSize(16777215, 50))
         self.horizontalLayout_8 = QHBoxLayout(self.widget_4)
         self.horizontalLayout_8.setObjectName(u"horizontalLayout_8")
-        self.label_5 = QLabel(self.widget_4)
-        self.label_5.setObjectName(u"label_5")
+        self.label = QLabel(self.widget_4)
+        self.label.setObjectName(u"label")
 
-        self.horizontalLayout_8.addWidget(self.label_5)
+        self.horizontalLayout_8.addWidget(self.label)
 
-        self.lineEdit_3 = QLineEdit(self.widget_4)
-        self.lineEdit_3.setObjectName(u"lineEdit_3")
-        self.lineEdit_3.setMaximumSize(QSize(100, 16777215))
+        self.ROI_width_edit = QLineEdit(self.widget_4)
+        self.ROI_width_edit.setObjectName(u"ROI_width_edit")
+        self.ROI_width_edit.setMaximumSize(QSize(100, 16777215))
 
-        self.horizontalLayout_8.addWidget(self.lineEdit_3)
+        self.horizontalLayout_8.addWidget(self.ROI_width_edit)
 
         self.horizontalSpacer_5 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
@@ -131,11 +131,11 @@ class Ui_ROI_settings_widget(object):
 
         self.horizontalLayout_7.addWidget(self.label_4)
 
-        self.lineEdit_2 = QLineEdit(self.widget_3)
-        self.lineEdit_2.setObjectName(u"lineEdit_2")
-        self.lineEdit_2.setMaximumSize(QSize(100, 16777215))
+        self.ROI_offset_y_edit = QLineEdit(self.widget_3)
+        self.ROI_offset_y_edit.setObjectName(u"ROI_offset_y_edit")
+        self.ROI_offset_y_edit.setMaximumSize(QSize(100, 16777215))
 
-        self.horizontalLayout_7.addWidget(self.lineEdit_2)
+        self.horizontalLayout_7.addWidget(self.ROI_offset_y_edit)
 
         self.horizontalSpacer_3 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
@@ -157,11 +157,11 @@ class Ui_ROI_settings_widget(object):
 
         self.horizontalLayout_9.addWidget(self.label_6)
 
-        self.lineEdit_4 = QLineEdit(self.widget_5)
-        self.lineEdit_4.setObjectName(u"lineEdit_4")
-        self.lineEdit_4.setMaximumSize(QSize(100, 16777215))
+        self.ROI_heigth_edit = QLineEdit(self.widget_5)
+        self.ROI_heigth_edit.setObjectName(u"ROI_heigth_edit")
+        self.ROI_heigth_edit.setMaximumSize(QSize(100, 16777215))
 
-        self.horizontalLayout_9.addWidget(self.lineEdit_4)
+        self.horizontalLayout_9.addWidget(self.ROI_heigth_edit)
 
         self.horizontalSpacer_4 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
@@ -189,11 +189,11 @@ class Ui_ROI_settings_widget(object):
 
         self.horizontalLayout_10.addWidget(self.label_7)
 
-        self.lineEdit_5 = QLineEdit(self.widget_6)
-        self.lineEdit_5.setObjectName(u"lineEdit_5")
-        self.lineEdit_5.setMaximumSize(QSize(100, 16777215))
+        self.ROI_angle_edit = QLineEdit(self.widget_6)
+        self.ROI_angle_edit.setObjectName(u"ROI_angle_edit")
+        self.ROI_angle_edit.setMaximumSize(QSize(100, 16777215))
 
-        self.horizontalLayout_10.addWidget(self.lineEdit_5)
+        self.horizontalLayout_10.addWidget(self.ROI_angle_edit)
 
         self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
@@ -274,7 +274,7 @@ class Ui_ROI_settings_widget(object):
         ROI_settings_widget.setWindowTitle(QCoreApplication.translate("ROI_settings_widget", u"Form", None))
         self.label_2.setText(QCoreApplication.translate("ROI_settings_widget", u"roi_name:", None))
         self.label_3.setText(QCoreApplication.translate("ROI_settings_widget", u"offset x:", None))
-        self.label_5.setText(QCoreApplication.translate("ROI_settings_widget", u"width:", None))
+        self.label.setText(QCoreApplication.translate("ROI_settings_widget", u"width:", None))
         self.label_4.setText(QCoreApplication.translate("ROI_settings_widget", u"offset y:", None))
         self.label_6.setText(QCoreApplication.translate("ROI_settings_widget", u"heigth:", None))
         self.label_7.setText(QCoreApplication.translate("ROI_settings_widget", u"angle:", None))

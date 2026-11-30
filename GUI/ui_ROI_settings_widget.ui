@@ -93,7 +93,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QLineEdit" name="lineEdit">
+           <widget class="QLineEdit" name="ROI_offset_x_edit">
             <property name="maximumSize">
              <size>
               <width>100</width>
@@ -140,14 +140,14 @@
          </property>
          <layout class="QHBoxLayout" name="horizontalLayout_8">
           <item>
-           <widget class="QLabel" name="label_5">
+           <widget class="QLabel" name="label">
             <property name="text">
              <string>width:</string>
             </property>
            </widget>
           </item>
           <item>
-           <widget class="QLineEdit" name="lineEdit_3">
+           <widget class="QLineEdit" name="ROI_width_edit">
             <property name="maximumSize">
              <size>
               <width>100</width>
@@ -205,7 +205,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QLineEdit" name="lineEdit_2">
+           <widget class="QLineEdit" name="ROI_offset_y_edit">
             <property name="maximumSize">
              <size>
               <width>100</width>
@@ -259,7 +259,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QLineEdit" name="lineEdit_4">
+           <widget class="QLineEdit" name="ROI_heigth_edit">
             <property name="maximumSize">
              <size>
               <width>100</width>
@@ -317,7 +317,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLineEdit" name="lineEdit_5">
+       <widget class="QLineEdit" name="ROI_angle_edit">
         <property name="maximumSize">
          <size>
           <width>100</width>
