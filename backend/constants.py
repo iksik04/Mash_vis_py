@@ -15,6 +15,11 @@ MULTIROI_JSON_NAME    = "MultiROI_context.json"
 REF_IMG_NAME          = "ref.jpg"
 REF_BIN_IMG_NAME      = "ref_bin.jpg"
 
+# --- file extensions ------------------------------------------------------
+REF_JSON_EXT = ".json"
+REF_IMG_EXT  = ".jpg"
+REF_BIN_EXT  = ".jpg"
+
 # --- fully-resolved paths -------------------------------------------------
 REF_CONTEXT_JSON_PATH = os.path.join(REF_CONTEXTS_DIR, REF_CONTEXT_JSON_NAME)
 MULTIROI_JSON_PATH    = os.path.join(REF_ROIS_DIR,     MULTIROI_JSON_NAME)

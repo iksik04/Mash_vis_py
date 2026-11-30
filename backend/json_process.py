@@ -37,6 +37,12 @@ def _read_json(path: str) -> dict:
             return json.load(f)
     except json.JSONDecodeError as e:
         raise ValueError(f"--ERR: invalid JSON in {path}: {e}") from e
+    
+def _ensure_ext(name: str, ext: str) -> str:
+    """Append `ext` to `name` if it doesn't already end with it (case-insensitive)."""
+    if not name.lower().endswith(ext.lower()):
+        return name + ext
+    return name
 
 """
 Validate the 'version' field of a parsed JSON dict against `expected`.
@@ -151,6 +157,10 @@ def save_ref_context(ref_ctx: "RefImgContext",
     if ref_ctx.bin_img is None:
         raise ValueError("--ERR: save_ref_context bin_img is None. "
                          "Call build_ref_context() first.")
+
+    json_name = _ensure_ext(json_name, c.REF_JSON_EXT)
+    ref_img_name = _ensure_ext(ref_img_name, c.REF_IMG_EXT)
+    ref_bin_img_name = _ensure_ext(ref_bin_img_name, c.REF_BIN_EXT)
 
     os.makedirs(output_dir, exist_ok=True)
 

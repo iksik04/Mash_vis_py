@@ -6,6 +6,8 @@ from backend.sessions.ref_context_session import RefContextSession
 from backend import json_process as js
 from backend import constants as c
 
+from backend.forms.ref_context_form import RefContextForm, FormError
+
 from controllers.log_controller import LogController
 from frontend.widgets.log_panel import LogPanel
 from controllers.camera_controller import CameraController
@@ -223,28 +225,27 @@ class MainWindow(QMainWindow):
             self._log.err("save_refcontext: no active session (click 'select params' first)")
             return
 
-        json_name  = self.ui.RefContext_filename_edit.text().strip() \
-                    or c.REF_CONTEXT_JSON_NAME
-        ref_img    = self.ui.ref_img_name_edit.text().strip() \
-                    or c.REF_IMG_NAME
-        ref_bin    = self.ui.ref_bin_img_name_edit.text().strip() \
-                    or c.REF_BIN_IMG_NAME
-
-        # normalize extension
-        if not json_name.lower().endswith(".json"):
-            json_name += ".json"
-        if not ref_img.lower().endswith(".jpg"):
-            ref_img += ".jpg"
-        if not ref_bin.lower().endswith(".jpg"):
-            ref_bin += ".jpg"
+        try:
+            form = RefContextForm.from_strings(
+                json_name=self.ui.RefContext_filename_edit.text(),
+                ref_img_name=self.ui.ref_img_name_edit.text(),
+                ref_bin_img_name=self.ui.ref_bin_img_name_edit.text(),
+                bt_txt=self.ui.Ref_context_bin_thereshold_edit.text(),
+                ml_txt=self.ui.RefContext_min_contour_length_edit.text(),
+                default_bt=self._ref_session.bin_threshold,
+                default_ml=self._ref_session.min_contour_len,
+            )
+        except FormError as e:
+            self._log.err(f"save_refcontext: {e.message} ({e.field})")
+            return
 
         try:
             path = js.save_ref_context(
                 self._ref_session.context,
                 output_dir=c.REF_CONTEXTS_DIR,
-                json_name=json_name,
-                ref_img_name=ref_img,
-                ref_bin_img_name=ref_bin,
+                json_name=form.json_name,
+                ref_img_name=form.ref_img_name,
+                ref_bin_img_name=form.ref_bin_img_name,
             )
         except Exception as e:
             self._log.err(str(e))
