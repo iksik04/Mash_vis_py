@@ -2,14 +2,14 @@ from PySide6.QtWidgets import QMainWindow
 from PySide6.QtCore import Slot
 
 from ..main_wind import Ui_mainWindow
-from backend.workers.camera_worker import CameraWorker
 from backend.sessions.ref_context_session import RefContextSession
 from backend import json_process as js
 from backend import constants as c
 
-from frontend.qt_image import cv2qt_img, scale_pixmap
 from controllers.log_controller import LogController
 from frontend.widgets.log_panel import LogPanel
+from controllers.camera_controller import CameraController
+from frontend.widgets.preview_view import PreviewView
 
 
 class MainWindow(QMainWindow):
@@ -22,13 +22,16 @@ class MainWindow(QMainWindow):
         self._log = LogPanel(self.ui.log_bar_panel)
         self._log_ctrl.log.connect(self._log.append)
 
-        self._show_live = True
-        self._last_frame = None
+        self._preview = PreviewView(self.ui.main_img)
+        self._camera = CameraController(self)
+        self._camera.frame_ready.connect(self._preview.set_frame)
+        self._camera.error.connect(self._on_camera_error)
+
         self._ref_session: RefContextSession | None = None
 
         self._connect_signals()
         self._setup_initial_state()
-        self._cap_setup()
+        self._camera.start()
 
     # ------------------------------------------------------------------
     # Setup
@@ -83,13 +86,6 @@ class MainWindow(QMainWindow):
         self.ui.RefContext_page_btn.setChecked(True)
         self.ui.RefContext_ROI_stacked.setCurrentIndex(0)
 
-    def _cap_setup(self):
-        """Start cap """
-        self.camera = CameraWorker(parent=self)
-        self.camera.frame_ready.connect(self._on_frame_ready)
-        self.camera.error.connect(self._on_camera_error)
-        self.camera.start()
-
     # ------------------------------------------------------------------
     # Page switching
     # ------------------------------------------------------------------
@@ -122,7 +118,7 @@ class MainWindow(QMainWindow):
             return
 
         # last frame is what main_img currently shows; store it
-        frame = self._last_frame
+        frame = self._camera.last_frame
         if frame is None:
             self._log.err("no frame to freeze (camera not ready)")
             return
@@ -214,10 +210,7 @@ class MainWindow(QMainWindow):
         if self._ref_session is None:
             return
         canvas = self._ref_session.preview_canvas()   # BGR
-        pixmap = cv2qt_img(canvas)
-        self.ui.main_img.setPixmap(
-            scale_pixmap(pixmap, self.ui.main_img.size())
-        )
+        self._preview.set_frame(canvas)
     # ------------------------------------------------------------------
     # ROI handlers
     # ------------------------------------------------------------------
@@ -241,31 +234,19 @@ class MainWindow(QMainWindow):
         """"""
         self._log.mes("save_roi_btn")
 
-    @Slot(object)
-    def _on_frame_ready(self, frame):
-        self._last_frame = frame
-        if not self._show_live:
-            return
-        pixmap = cv2qt_img(frame)
-        self.ui.main_img.setPixmap(
-            scale_pixmap(pixmap, self.ui.main_img.size())
-        )
-
     @Slot(str)
     def _on_camera_error(self, msg: str):
         self._log.err(msg)
 
     def closeEvent(self, event):
-        self.camera.stop()
+        self._camera.stop()
         super().closeEvent(event)
 
     def _freeze_live(self):
-        self._show_live = False
-        self.camera.pause()
+        self._camera.pause()
 
     def _unfreeze_live(self):
-        self._show_live = True
-        self.camera.resume()
+        self._camera.resume()
 
     def _close_ref_session(self, resume_live: bool = True):
         self._ref_session = None
