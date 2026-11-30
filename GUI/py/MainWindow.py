@@ -7,7 +7,6 @@ from backend import constants as c
 
 from backend.forms.ref_context_form import RefContextForm
 
-
 from controllers.log_controller import LogController
 from controllers.app_context import AppContext
 from controllers.ref_context_controller import RefContextController
@@ -16,6 +15,7 @@ from controllers.camera_controller import CameraController
 from frontend.widgets.log_panel import LogPanel
 from frontend.widgets.preview_view import PreviewView
 from frontend.widgets.linked_int_field import LinkedIntField, LinkedIntFieldRegistry
+from GUI.py.roi_settings_widget import ROISettingsWidget
 
 
 class MainWindow(QMainWindow):
@@ -187,7 +187,14 @@ class MainWindow(QMainWindow):
     def _on_add_roi(self):
         if not self._require_ref_context():
             return
-        self._log.mes("add_roi_btn (todo)")
+        roi_widget = ROISettingsWidget(self.ui.scrollAreaWidgetContents_2)
+
+        # вставляем перед вертикальным спейсером (он последний в layout)
+        layout = self.ui.verticalLayout_8
+        spacer_index = layout.indexOf(self.ui.verticalSpacer)
+        layout.insertWidget(spacer_index, roi_widget)
+
+        self._log.mes("ROI settings widget added")
 
     @Slot()
     def _on_copy_roi(self):

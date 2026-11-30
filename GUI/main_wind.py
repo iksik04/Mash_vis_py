@@ -485,7 +485,16 @@ class Ui_mainWindow(object):
 
         self.verticalLayout_5.addWidget(self.ROI_settings_bar)
 
-        self.widget = QWidget(self.ROI_page)
+        self.scrollArea_2 = QScrollArea(self.ROI_page)
+        self.scrollArea_2.setObjectName(u"scrollArea_2")
+        self.scrollArea_2.setWidgetResizable(True)
+        self.scrollAreaWidgetContents_2 = QWidget()
+        self.scrollAreaWidgetContents_2.setObjectName(u"scrollAreaWidgetContents_2")
+        self.scrollAreaWidgetContents_2.setGeometry(QRect(0, 0, 542, 449))
+        self.verticalLayout_8 = QVBoxLayout(self.scrollAreaWidgetContents_2)
+        self.verticalLayout_8.setObjectName(u"verticalLayout_8")
+        self.verticalLayout_8.setContentsMargins(0, 0, 0, 0)
+        self.widget = QWidget(self.scrollAreaWidgetContents_2)
         self.widget.setObjectName(u"widget")
         sizePolicy5.setHeightForWidth(self.widget.sizePolicy().hasHeightForWidth())
         self.widget.setSizePolicy(sizePolicy5)
@@ -504,11 +513,15 @@ class Ui_mainWindow(object):
         self.horizontalLayout_5.addWidget(self.ROIs_filename_edit)
 
 
-        self.verticalLayout_5.addWidget(self.widget)
+        self.verticalLayout_8.addWidget(self.widget)
 
-        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.verticalSpacer = QSpacerItem(20, 390, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
-        self.verticalLayout_5.addItem(self.verticalSpacer)
+        self.verticalLayout_8.addItem(self.verticalSpacer)
+
+        self.scrollArea_2.setWidget(self.scrollAreaWidgetContents_2)
+
+        self.verticalLayout_5.addWidget(self.scrollArea_2)
 
         self.RefContext_ROI_stacked.addWidget(self.ROI_page)
 
@@ -546,7 +559,7 @@ class Ui_mainWindow(object):
         self.retranslateUi(mainWindow)
 
         self.validation_settings_stacked.setCurrentIndex(1)
-        self.RefContext_ROI_stacked.setCurrentIndex(0)
+        self.RefContext_ROI_stacked.setCurrentIndex(1)
 
 
         QMetaObject.connectSlotsByName(mainWindow)
