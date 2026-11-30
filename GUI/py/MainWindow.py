@@ -2,11 +2,12 @@ from PySide6.QtWidgets import QMainWindow
 from PySide6.QtCore import Slot
 
 from ..main_wind import Ui_mainWindow
-from backend import img_process as ip
 from backend.workers.camera_worker import CameraWorker
 from backend.sessions.ref_context_session import RefContextSession
 from backend import json_process as js
 from backend import constants as c
+
+from frontend.qt_image import cv2qt_img, scale_pixmap
 
 
 class MainWindow(QMainWindow):
@@ -214,9 +215,9 @@ class MainWindow(QMainWindow):
         if self._ref_session is None:
             return
         canvas = self._ref_session.preview_canvas()   # BGR
-        pixmap = ip.cv2qt_img(canvas)
+        pixmap = cv2qt_img(canvas)
         self.ui.main_img.setPixmap(
-            ip.scale_pixmap(pixmap, self.ui.main_img.size())
+            scale_pixmap(pixmap, self.ui.main_img.size())
         )
     # ------------------------------------------------------------------
     # ROI handlers
@@ -246,9 +247,9 @@ class MainWindow(QMainWindow):
         self._last_frame = frame
         if not self._show_live:
             return
-        pixmap = ip.cv2qt_img(frame)
+        pixmap = cv2qt_img(frame)
         self.ui.main_img.setPixmap(
-            ip.scale_pixmap(pixmap, self.ui.main_img.size())
+            scale_pixmap(pixmap, self.ui.main_img.size())
         )
 
     @Slot(str)
