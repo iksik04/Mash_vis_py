@@ -11,6 +11,32 @@ from . import constants as c
 # Generic JSON helpers
 # ---------------------------------------------------------------------------
 
+def _serialize_validation(roi: "SingleROI", mode: str | None) -> dict:
+    save_ocr = (mode == "ocr")
+    save_contour = (mode == "contour")
+
+    return {
+        "data": {
+            "ocr_allowlist": str(roi.OCR_allowlist) if save_ocr else None,
+            "main_contour": _contour_to_list(roi.main_contour) if save_contour else None,
+        },
+        "params": {
+            "ocr_bin_threshold": (
+                int(roi.ocr_bin_threshold)
+                if save_ocr and roi.ocr_bin_threshold is not None
+                else None
+            ),
+            "cont_bin_threshold": (
+                int(roi.cont_bin_threshold)
+                if save_contour and roi.cont_bin_threshold is not None
+                else None
+            ),
+            "min_ext_cont_len": (
+                None if roi.min_ext_cont_len is None else float(roi.min_ext_cont_len)
+            ),
+        },
+    }
+
 """
 Write `data` as JSON to `path` with the project's standard formatting.
 
@@ -110,7 +136,7 @@ def _read_validation(r, caller):
     if not isinstance(val, dict):
         # старый v1-файл или поле не задано — дефолты
         return {
-            "ocr_allowlist": str(r.get("OCR_allowlist", "")),
+            "ocr_allowlist": str(data.get("ocr_allowlist") or ""),
             "main_contour": None,
             "ocr_bin_threshold": None,
             "cont_bin_threshold": None,
@@ -267,7 +293,8 @@ def save_MultiROI(multi_roi: "MultiROI",
                   reference_context_path: str,
                   output_dir: str = c.REF_ROIS_DIR,
                   json_name: str = c.MULTIROI_JSON_NAME,
-                  version: int = 2) -> str:
+                  version: int = 2,
+                  validation_modes: dict[str, str | None] | None = None) -> str:
 
     if multi_roi is None:
         raise ValueError("--ERR: save_MultiROI multi_roi is None")
@@ -309,6 +336,19 @@ def save_MultiROI(multi_roi: "MultiROI",
                     "min_ext_cont_len": None if roi.min_ext_cont_len is None else float(roi.min_ext_cont_len),
                 },
             },
+        }
+        for roi in multi_roi.rois.values()
+    ]
+
+    modes = validation_modes or {}
+    rois_data = [
+        {
+            "name": roi.name,
+            "offset": [float(roi.offset[0]), float(roi.offset[1])],
+            "width": float(roi.width),
+            "height": float(roi.height),
+            "rotation_angle": float(roi.rotation_angle),
+            "validation": _serialize_validation(roi, modes.get(roi.name)),
         }
         for roi in multi_roi.rois.values()
     ]

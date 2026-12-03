@@ -172,3 +172,14 @@ class ROISettingsWidget(QWidget):
             "ocr_bt": self._fields.value("OCR_bin_threshold"),
             "cont_bt": self._fields.value("contours_bin_threshold"),
         })
+
+    def validation_mode(self) -> str | None:
+        """Возвращает 'ocr', 'contour' или None в зависимости от активной панели."""
+        if (
+            self.ui.select_OCR_params_btn.isChecked()
+            and self.ui.ocr_params_panel.isVisible()
+        ):
+            return "ocr"
+        if self.ui.select_contour_params_btn.isChecked():
+            return "contour"
+        return None

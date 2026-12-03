@@ -258,7 +258,11 @@ class ROIController(QObject):
     # ------------------------------------------------------------------
     # IO
     # ------------------------------------------------------------------
-    def save(self, json_name: str) -> str | None:
+    def save(
+        self,
+        json_name: str,
+        validation_modes: dict[str, str | None] | None = None,
+    ) -> str | None:
         if not self._require_context():
             return None
         ref_path = self._app_ctx.ref_context_path
@@ -282,6 +286,7 @@ class ROIController(QObject):
                 output_dir=c.REF_ROIS_DIR,
                 json_name=json_name or c.MULTIROI_JSON_NAME,
                 version=2,
+                validation_modes=validation_modes,
             )
         except Exception as e:
             self._log.err(str(e))

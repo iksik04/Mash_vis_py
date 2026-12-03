@@ -279,7 +279,11 @@ class MainWindow(QMainWindow):
     @Slot()
     def _on_save_roi(self):
         json_name = self.ui.ROIs_filename_edit.text().strip() or c.MULTIROI_JSON_NAME
-        self._roi_ctrl.save(json_name)
+        modes = {
+            name: w.validation_mode()
+            for name, w in self._widgets.items()
+        }
+        self._roi_ctrl.save(json_name, validation_modes=modes)
 
     @Slot()
     def _on_load_rois(self):
@@ -408,31 +412,45 @@ class MainWindow(QMainWindow):
     def _on_ocr_toggled(self, name: str, on: bool):
         w = self._widgets.get(name)
         if on:
-            # deactivate contour preview if active
-            if self._active_preview == "contour" and self._active_preview_name:
-                other = self._widgets.get(self._active_preview_name)
-                if other is not None:
-                    other.ui.select_contour_params_btn.setChecked(False)
+            # Сбрасываем контур только внутри ЭТОГО же ROI
+            if w is not None and w.ui.select_contour_params_btn.isChecked():
+                w.ui.select_contour_params_btn.setChecked(False)
             self._active_preview = "ocr"
             self._active_preview_name = name
             self._show_ocr_preview(name)
         else:
             if self._active_preview == "ocr" and self._active_preview_name == name:
-                self._deactivate_preview()
+                self._fallback_or_deactivate_preview()
 
     @Slot(str, bool)
     def _on_contour_toggled(self, name: str, on: bool):
+        w = self._widgets.get(name)
         if on:
-            if self._active_preview == "ocr" and self._active_preview_name:
-                other = self._widgets.get(self._active_preview_name)
-                if other is not None:
-                    other.ui.select_OCR_params_btn.setChecked(False)
+            # Сбрасываем OCR только внутри ЭТОГО же ROI
+            if w is not None and w.ui.select_OCR_params_btn.isChecked():
+                w.ui.select_OCR_params_btn.setChecked(False)
             self._active_preview = "contour"
             self._active_preview_name = name
             self._show_contour_preview(name)
         else:
             if self._active_preview == "contour" and self._active_preview_name == name:
-                self._deactivate_preview()
+                self._fallback_or_deactivate_preview()
+
+    def _fallback_or_deactivate_preview(self):
+        """Если закрыли активное превью, переключаемся на другой ROI с открытой панелью или выключаем превью."""
+        for other_name, w in self._widgets.items():
+            mode = w.validation_mode()
+            if mode == "ocr":
+                self._active_preview = "ocr"
+                self._active_preview_name = other_name
+                self._show_ocr_preview(other_name)
+                return
+            if mode == "contour":
+                self._active_preview = "contour"
+                self._active_preview_name = other_name
+                self._show_contour_preview(other_name)
+                return
+        self._deactivate_preview()
 
     def _deactivate_preview(self):
         self._active_preview = None
@@ -440,7 +458,7 @@ class MainWindow(QMainWindow):
         canvas = self._base_canvas()
         if canvas is not None:
             self._show_canvas(canvas)
-
+            
     def _show_ocr_preview(self, name: str):
         roi = self._roi_ctrl.rois.get(name)
         ctx = self._app_ctx.ref_context
@@ -450,12 +468,19 @@ class MainWindow(QMainWindow):
         if patch is None or patch.size == 0:
             self._log.err(f"OCR preview: cannot extract '{name}'")
             return
-        thr = roi.ocr_bin_threshold if roi.ocr_bin_threshold is not None \
+        thr = (
+            roi.ocr_bin_threshold
+            if roi.ocr_bin_threshold is not None
             else ctx.ref_low_threshold
+        )
         allow = roi.OCR_allowlist or ""
         try:
-            text, prep = getTextFromImg(patch, ocr_bin_threshold=thr,
-                                        allowlist=allow, debug=True)
+            text, prep = getTextFromImg(
+                patch,
+                ocr_bin_threshold=thr,
+                allowlist=allow,
+                debug=True,
+            )
         except pytesseract.TesseractNotFoundError:
             raise
         except Exception as e:
@@ -479,6 +504,10 @@ class MainWindow(QMainWindow):
             else c.MIN_EXT_CONTOUR_LENGTH
         contours, bin_img = ip.extract_contours_from_bgr(patch, thr, min_len)
         main_cnt = ip.pick_main_contour(contours, patch.shape[1], patch.shape[0])
+
+        # Сохраняем найденный главный контур в модель SingleROI
+        roi.main_contour = main_cnt
+
         vis = ip._render_roi_contours(bin_img, contours, main_cnt, name, thr, min_len)
         self._preview.set_frame(vis)
 
