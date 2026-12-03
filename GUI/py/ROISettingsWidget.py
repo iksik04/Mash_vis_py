@@ -1,29 +1,13 @@
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Signal, Slot
 from PySide6.QtWidgets import QWidget
 
 from ..ROI_settings_widget import Ui_ROI_settings_widget
+from frontend.widgets.linked_int_field import LinkedIntField, LinkedIntFieldRegistry
+from backend import constants as c
 
 
 class ROISettingsWidget(QWidget):
-    """Editable settings panel for a single SingleROI.
-
-    Signals
-    -------
-    selected(name)
-        Emitted when the user clicks anywhere on the widget.
-    geometry_changed(name, dict)
-        dict keys: offset (tuple), width, height, rotation_angle.
-        Emitted on editingFinished of any geometry field.
-    name_changed(old, new)
-        Emitted on editingFinished of `roi_name_edit` when text differs.
-    ocr_params_toggled(name, on)
-        OCR toggle button state changed.
-    contour_params_toggled(name, on)
-        Contours toggle button state changed.
-    validation_changed(name, dict)
-        dict keys: allowlist (str), ocr_bt (int | None), cont_bt (int | None).
-        Emitted on editingFinished of any validation field.
-    """
+    """Editable settings panel for a single SingleROI."""
 
     selected                = Signal(str)
     geometry_changed        = Signal(str, dict)
@@ -59,10 +43,22 @@ class ROISettingsWidget(QWidget):
         self.ui.select_OCR_params_btn.toggled.connect(self._on_ocr_toggled)
         self.ui.select_contour_params_btn.toggled.connect(self._on_contour_toggled)
 
-        # Validation fields
+        # Validation fields (slider + edit synced & clamped in)
+        self._fields = LinkedIntFieldRegistry(self)
+        self._fields.add("OCR_bin_threshold", LinkedIntField(
+            self.ui.ROI_OCR_bin_thereshold_slider,
+            self.ui.ROI_OCR_bin_thereshold_edit,
+            c.BT_MIN, c.BT_MAX, c.ROI_OCR_BIN_THRESHOLD, parent=self,
+        ))
+        self._fields.add("contours_bin_threshold", LinkedIntField(
+            self.ui.ROI_contours_bin_thereshold_slider,
+            self.ui.ROI_contours_bin_thereshold_edit,
+            c.BT_MIN, c.BT_MAX, c.ROI_CONTOURS_BIN_THRESHOLD, parent=self,
+        ))
+
+        self._fields.field("OCR_bin_threshold").value_changed.connect(self._on_validation_edited)
+        self._fields.field("contours_bin_threshold").value_changed.connect(self._on_validation_edited)
         self.ui.ROI_validation_string_edit.editingFinished.connect(self._on_validation_edited)
-        self.ui.ROI_OCR_bin_thereshold_edit.editingFinished.connect(self._on_validation_edited)
-        self.ui.ROI_contours_bin_thereshold_edit.editingFinished.connect(self._on_validation_edited)
 
     # ------------------------------------------------------------------
     # Selection
@@ -92,12 +88,19 @@ class ROISettingsWidget(QWidget):
             self.ui.ROI_heigth_edit.setText(f"{roi.height:.1f}")
             self.ui.ROI_angle_edit.setText(f"{roi.rotation_angle:.1f}")
             self.ui.ROI_validation_string_edit.setText(roi.OCR_allowlist or "")
-            self.ui.ROI_OCR_bin_thereshold_edit.setText(
-                "" if roi.ocr_bin_threshold is None else str(roi.ocr_bin_threshold)
+
+            ocr_bt = (
+                roi.ocr_bin_threshold
+                if roi.ocr_bin_threshold is not None
+                else c.ROI_OCR_BIN_THRESHOLD
             )
-            self.ui.ROI_contours_bin_thereshold_edit.setText(
-                "" if roi.cont_bin_threshold is None else str(roi.cont_bin_threshold)
+            cont_bt = (
+                roi.cont_bin_threshold
+                if roi.cont_bin_threshold is not None
+                else c.ROI_CONTOURS_BIN_THRESHOLD
             )
+            self._fields.field("OCR_bin_threshold").set_value(ocr_bt, emit=False)
+            self._fields.field("contours_bin_threshold").set_value(cont_bt, emit=False)
         finally:
             self._loading = False
 
@@ -134,7 +137,6 @@ class ROISettingsWidget(QWidget):
             h  = float(self.ui.ROI_heigth_edit.text())
             a  = float(self.ui.ROI_angle_edit.text())
         except ValueError:
-            # Invalid float: leave the model untouched. Re-sync on next set_roi.
             return
         self.geometry_changed.emit(self._name, {
             "offset": (ox, oy),
@@ -161,21 +163,12 @@ class ROISettingsWidget(QWidget):
         if self._name is not None:
             self.contour_params_toggled.emit(self._name, on)
 
+    @Slot()
     def _on_validation_edited(self) -> None:
         if self._loading or self._name is None:
             return
         self.validation_changed.emit(self._name, {
             "allowlist": self.ui.ROI_validation_string_edit.text(),
-            "ocr_bt":  _parse_int_or_none(self.ui.ROI_OCR_bin_thereshold_edit.text()),
-            "cont_bt": _parse_int_or_none(self.ui.ROI_contours_bin_thereshold_edit.text()),
+            "ocr_bt": self._fields.value("OCR_bin_threshold"),
+            "cont_bt": self._fields.value("contours_bin_threshold"),
         })
-
-
-def _parse_int_or_none(txt: str) -> int | None:
-    txt = (txt or "").strip()
-    if not txt:
-        return None
-    try:
-        return int(txt)
-    except ValueError:
-        return None

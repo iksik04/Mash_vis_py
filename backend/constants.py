@@ -55,7 +55,13 @@ ROI_CONTOUR_MIN_LEN_RANGE = 5000
 REF_CONTEXT_BIN_THRESHOLD   = 127
 REF_CONTEXT_MIN_CONTOUR_LEN = 500
 
-# RefContext param ranges (C10: no magic numbers in handlers)
+# ROI GUI defaults
+ROI_OCR_BIN_THRESHOLD      = 127
+ROI_CONTOURS_BIN_THRESHOLD = 127
+
+ROI_MIN_CONTOUR_LEN = 500
+
+# RefContext param ranges
 BT_MIN = 0
 BT_MAX = 255
 ML_MIN = 0
