@@ -3,10 +3,10 @@ import numpy as np
 import pytest
 
 from backend import constants as c
-from backend.operation.process import grab_frame
+from backend.cam_process import grab_frame
 
 
-@patch("backend.operation.process.cv2.VideoCapture")
+@patch("backend.cam_process.cv2.VideoCapture")
 def test_grab_frame_success(mock_video_capture):
     """Проверка успешного получения кадра и настройки параметров камеры."""
     # Создаем имитацию объекта камеры и фейковый кадр (черное изображение)
@@ -29,7 +29,7 @@ def test_grab_frame_success(mock_video_capture):
     assert np.array_equal(result, fake_frame)
 
 
-@patch("backend.operation.process.cv2.VideoCapture")
+@patch("backend.cam_process.cv2.VideoCapture")
 def test_grab_frame_camera_not_opened(mock_video_capture):
     """Проверка выброса IOError, если камера не открылась."""
     mock_cap = MagicMock()
@@ -52,7 +52,7 @@ def test_grab_frame_camera_not_opened(mock_video_capture):
         (True, None),
     ],
 )
-@patch("backend.operation.process.cv2.VideoCapture")
+@patch("backend.cam_process.cv2.VideoCapture")
 def test_grab_frame_read_failure(mock_video_capture, read_return):
     """Проверка выброса IOError и освобождения камеры при сбое чтения кадра."""
     mock_cap = MagicMock()

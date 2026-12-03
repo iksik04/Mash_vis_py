@@ -3,8 +3,8 @@ from PySide6.QtCore import QObject, Signal, Slot
 from backend import img_process as ip
 from backend import json_process as js
 from backend import constants as c
-from backend.sessions.ref_context_session import RefContextSession
-from backend.forms.ref_context_form import RefContextForm, FormError
+from backend.ref_context_session import RefContextSession
+from backend.ref_context_form import RefContextForm, FormError
 
 from controllers.app_context import AppContext
 from controllers.camera_controller import CameraController

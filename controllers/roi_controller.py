@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Signal
 from backend import constants as c
 from backend import json_process as js
 from backend.geometry import side_midpoints, normalize_angle_deg
-from backend.roi.roi import SingleROI, MultiROI
+from backend.roi import SingleROI, MultiROI
 
 from controllers.app_context import AppContext
 from controllers.log_controller import LogController

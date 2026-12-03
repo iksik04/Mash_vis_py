@@ -1,6 +1,6 @@
 from PySide6.QtCore import QObject, Signal, Slot
 
-from backend.workers.camera_worker import CameraWorker
+from backend.camera_worker import CameraWorker
 
 
 class CameraController(QObject):

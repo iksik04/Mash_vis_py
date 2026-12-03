@@ -1,7 +1,7 @@
 import pytest
 # Замените 'your_package' на реальное имя вашего пакета
 from backend import constants as c
-from backend.forms.ref_context_form import FormError, RefContextForm
+from backend.ref_context_form import FormError, RefContextForm
 
 
 def test_from_strings_valid():

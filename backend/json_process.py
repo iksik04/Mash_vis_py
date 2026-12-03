@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 
 from .img_process import RefImgContext
-from .roi.roi import MultiROI, SingleROI
+from .roi import MultiROI, SingleROI
 from . import constants as c
 
 
@@ -145,7 +145,7 @@ def _read_validation(r, caller):
     data = val.get("data", {})
     params = val.get("params", {})
     return {
-        "ocr_allowlist": str(data.get("ocr_allowlist", "")),
+        "ocr_allowlist": str(data.get("ocr_allowlist") or ""),
         "main_contour": _contour_from_list(data.get("main_contour")),
         "ocr_bin_threshold": params.get("ocr_bin_threshold"),
         "cont_bin_threshold": params.get("cont_bin_threshold"),

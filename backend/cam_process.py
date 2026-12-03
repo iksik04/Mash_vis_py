@@ -1,6 +1,6 @@
 import cv2
 
-from .. import constants as c
+from . import constants as c
 """
 Grab a single frame from the camera at `cam_index` (default 0).
 

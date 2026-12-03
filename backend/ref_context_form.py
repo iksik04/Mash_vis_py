@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from .. import constants as c
+from . import constants as c
 
 
 class FormError(ValueError):

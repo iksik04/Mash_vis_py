@@ -1,7 +1,7 @@
 import numpy as np
 
-from .. import constants as c
-from .. import img_process as ip
+from . import constants as c
+from . import img_process as ip
 
 
 class RefContextSession:

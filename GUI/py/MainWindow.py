@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QMainWindow, QFileDialog
 from ..main_wind import Ui_mainWindow
 from backend import constants as c
 from backend import img_process as ip
-from backend.forms.ref_context_form import RefContextForm
+from backend.ref_context_form import RefContextForm
 
 from backend.ocr import getTextFromImg
 
