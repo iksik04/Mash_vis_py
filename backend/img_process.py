@@ -367,8 +367,6 @@ def _render_roi_contours(patch, contours, main_cnt, name, thr, min_len, scale=5)
     if main_cnt is not None:
         scaled_main = (main_cnt * scale).astype(np.int32)
         cv2.drawContours(vis, [scaled_main], -1, c.BLUE, c.RECT_LINE_WIDTH)
-    cv2.putText(vis, f"{name}  thr={thr}  min_len={int(min_len)}",
-                (5, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, c.GREEN, 2, cv2.LINE_AA)
     return vis
 
 
