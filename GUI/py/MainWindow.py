@@ -15,7 +15,7 @@ from controllers.camera_controller import CameraController
 from frontend.widgets.log_panel import LogPanel
 from frontend.widgets.preview_view import PreviewView
 from frontend.widgets.linked_int_field import LinkedIntField, LinkedIntFieldRegistry
-from GUI.py.roi_settings_widget import ROISettingsWidget
+from GUI.py.ROISettingsWidget import ROISettingsWidget
 
 
 class MainWindow(QMainWindow):
