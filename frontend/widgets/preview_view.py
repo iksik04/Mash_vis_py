@@ -1,7 +1,7 @@
 # frontend/widgets/preview_view.py
 import numpy as np
-from PySide6.QtCore import QPointF
-from PySide6.QtGui import QPixmap
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QPixmap, QPainter
 from PySide6.QtWidgets import QLabel
 
 from frontend.qt_image import cv2qt_img, scale_pixmap
@@ -25,6 +25,8 @@ class PreviewView:
         self._pixmap: QPixmap | None = None
         self._scale: float = 1.0
         self._offset: tuple[float, float] = (0.0, 0.0)
+        self._zoom: float = 1.0
+        self._pan: tuple[float, float] = (0.0, 0.0)
 
     # ------------------------------------------------------------------
     # Introspection
@@ -60,6 +62,8 @@ class PreviewView:
         self._pixmap = None
         self._scale = 1.0
         self._offset = (0.0, 0.0)
+        self._zoom = 1.0
+        self._pan = (0.0, 0.0)
         self._label.clear()
 
     # ------------------------------------------------------------------
@@ -81,7 +85,25 @@ class PreviewView:
             (lbl_size.width() - sw) / 2.0,
             (lbl_size.height() - sh) / 2.0,
         )
-        self._label.setPixmap(scaled)
+        if self._zoom == 1.0 and self._pan == (0.0, 0.0):
+            self._label.setPixmap(scaled)
+            return
+
+        canvas = QPixmap(lbl_size)
+        canvas.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(canvas)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+
+        painter.translate(self._offset[0], self._offset[1])
+        painter.scale(self._scale, self._scale)
+        painter.translate(self._pan[0], self._pan[1])
+        painter.scale(self._zoom, self._zoom)
+
+        painter.drawPixmap(0, 0, self._pixmap)
+        painter.end()
+
+        self._label.setPixmap(canvas)
 
     def refresh_on_resize(self) -> None:
         """Recompute scale/offset and re-apply pixmap after the label resized."""
@@ -96,8 +118,10 @@ class PreviewView:
         y = pos.y() if hasattr(pos, "y") else pos[1]
         if self._scale <= 0:
             return float(x), float(y)
-        ix = (x - self._offset[0]) / self._scale
-        iy = (y - self._offset[1]) / self._scale
+        bx = (x - self._offset[0]) / self._scale
+        by = (y - self._offset[1]) / self._scale
+        ix = (bx - self._pan[0]) / self._zoom
+        iy = (by - self._pan[1]) / self._zoom
         return float(ix), float(iy)
 
     def image_to_widget(self, pt) -> QPointF:
@@ -105,3 +129,11 @@ class PreviewView:
         x = pt[0] * self._scale + self._offset[0]
         y = pt[1] * self._scale + self._offset[1]
         return QPointF(float(x), float(y))
+
+    def set_zoom_pan(self, zoom: float, pan: tuple[float, float]) -> None:
+        self._zoom = zoom
+        self._pan = pan
+        self._render()
+
+    def reset_zoom(self) -> None:
+        self.set_zoom_pan(1.0, (0.0, 0.0))

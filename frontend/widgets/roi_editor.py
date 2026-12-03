@@ -1,7 +1,7 @@
 """Qt-based interactive ROI editor via eventFilter on the main image label.
 
 Ported from `backend/roi/roi_selector.py` (OpenCV window). Differences:
-  - coordinates: image-space via `PreviewView.widget_to_image` + inverse zoom/pan;
+  - coordinates: image-space via `PreviewView.widget_to_image`;
   - drag: on each mouseMove emits `geometry_dragged(name, kwargs)`; the model
     is updated by ROIController (via MainWindow); repaint is triggered by
     `ROIController.rois_changed`;
@@ -18,10 +18,7 @@ from PySide6.QtCore import QObject, QEvent, Qt, Signal
 
 from backend.geometry import (
     rot_matrix,
-    rect_corners,
     side_midpoints,
-    corner_to_center,
-    center_to_corner,
     normalize_angle_deg,
 )
 
@@ -94,10 +91,9 @@ class RoiEditor(QObject):
         self._drag_angle = 0.0           # radians
         self._corner_sign = (0, 0)
 
-        # zoom / pan (view-space). screen = image * zoom + pan
+        # zoom / pan (base-image space)
         self._zoom = _ZOOM_MIN
         self._pan = [0.0, 0.0]
-        self._mouse_view = (0.0, 0.0)    # last known cursor pos in view space
 
         main_img.installEventFilter(self)
 
@@ -108,20 +104,13 @@ class RoiEditor(QObject):
     def reset_zoom(self) -> None:
         self._zoom = _ZOOM_MIN
         self._pan[0] = self._pan[1] = 0.0
+        self._preview.set_zoom_pan(self._zoom, (0.0, 0.0))
 
     # ------------------------------------------------------------------
-    # Coordinate transforms: view (QLabel) <-> image (ndarray)
+    # Coordinate transforms: view (QLabel) -> image (ndarray)
     # ------------------------------------------------------------------
     def _view_to_image(self, vx: float, vy: float) -> tuple[float, float]:
-        ix, iy = self._preview.widget_to_image((vx, vy))
-        z = self._zoom
-        return (ix - self._pan[0]) / z, (iy - self._pan[1]) / z
-
-    def _image_to_view(self, ix: float, iy: float) -> tuple[float, float]:
-        z = self._zoom
-        vx = ix * z + self._pan[0]
-        vy = iy * z + self._pan[1]
-        return vx, vy
+        return self._preview.widget_to_image((vx, vy))
 
     # ------------------------------------------------------------------
     # Event filter
@@ -135,10 +124,6 @@ class RoiEditor(QObject):
             return self._on_press(ev)
         if et == QEvent.Type.MouseMove and (ev.buttons() & Qt.MouseButton.LeftButton):
             return self._on_move(ev)
-        if et == QEvent.Type.MouseMove:
-            p = ev.position()
-            self._mouse_view = (p.x(), p.y())
-            return False
         if et == QEvent.Type.MouseButtonRelease and ev.button() == Qt.MouseButton.LeftButton:
             return self._on_release(ev)
         if et == QEvent.Type.Wheel:
@@ -150,7 +135,6 @@ class RoiEditor(QObject):
     # ------------------------------------------------------------------
     def _on_press(self, ev) -> bool:
         p = ev.position()
-        self._mouse_view = (p.x(), p.y())
         wx, wy = self._view_to_image(p.x(), p.y())
 
         # hit-test in reverse insertion order (top-most ROI wins)
@@ -190,7 +174,6 @@ class RoiEditor(QObject):
         if self._drag_kind is None or self._drag_name is None:
             return False
         p = ev.position()
-        self._mouse_view = (p.x(), p.y())
         wx, wy = self._view_to_image(p.x(), p.y())
 
         dx = wx - self._drag_start[0]
@@ -247,23 +230,29 @@ class RoiEditor(QObject):
         delta = ev.angleDelta().y()
         if delta == 0:
             return False
+
         factor = _ZOOM_STEP if delta > 0 else 1.0 / _ZOOM_STEP
         new_z = max(_ZOOM_MIN, min(_ZOOM_MAX, self._zoom * factor))
         if new_z == self._zoom and self._pan[0] == 0.0 and self._pan[1] == 0.0:
             return True
 
-        # zoom towards cursor in view space
-        vx, vy = self._mouse_view
-        ix, iy = self._preview.widget_to_image((vx, vy))
-        # world point under cursor before zoom (with old zoom/pan)
-        wx = (ix - self._pan[0]) / self._zoom
-        wy = (iy - self._pan[1]) / self._zoom
-        # after: ix = wx * new_z + pan_x
+        p = ev.position()
+        # Текущая точка на изображении под курсором (с учётом старого zoom/pan)
+        wx, wy = self._preview.widget_to_image((p.x(), p.y()))
+
+        # Базовая координата на вписанном изображении (без учёта zoom/pan)
+        bx = wx * self._zoom + self._pan[0]
+        by = wy * self._zoom + self._pan[1]
+
+        # Пересчитываем pan так, чтобы точка (wx, wy) осталась под курсором при new_z
         self._zoom = new_z
-        self._pan[0] = ix - wx * new_z
-        self._pan[1] = iy - wy * new_z
         if new_z == _ZOOM_MIN:
             self._pan[0] = self._pan[1] = 0.0
+        else:
+            self._pan[0] = bx - wx * new_z
+            self._pan[1] = by - wy * new_z
+
+        self._preview.set_zoom_pan(self._zoom, (self._pan[0], self._pan[1]))
         return True
 
     # ------------------------------------------------------------------
