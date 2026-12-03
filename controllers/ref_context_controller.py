@@ -224,6 +224,9 @@ class RefContextController(QObject):
             return
         
         ctx = self._session.context
+        if ctx.ext_contour is None or ctx.center is None:
+            self._log.err("save_refcontext: no valid contour found (adjust threshold or min length)")
+            return
         try:
             path = js.save_ref_context(
                 self._session.context,

@@ -78,8 +78,9 @@ class RefContextSession:
 
     def preview_canvas(self) -> np.ndarray:
         """Binarized frame with the main contour rendered (BGR)."""
+        cnt = self._context.ext_contour
         return ip.render_img(
             image=self._context.bin_img,
-            contours=[self._context.ext_contour],
-            center=True,
+            contours=[cnt] if cnt is not None else None,
+            center=cnt is not None,
         )

@@ -187,7 +187,7 @@ def extract_main_contour(bgr_img, low_threshold, min_length):
         if cv2.arcLength(cnt, True) >= min_length
     ]
     if not filtered_contours:
-        raise ValueError("--ERR: _extract_main_contour no contours found")
+        return bin_img, None, None
 
     ext_contour = max(filtered_contours, key=lambda c: cv2.arcLength(c, True))
     center = cv2.minAreaRect(ext_contour)[0]
