@@ -34,6 +34,7 @@ GREEN  = (0, 255, 0)
 BLUE   = (255, 0, 0)
 RED    = (0, 0, 255)
 YELLOW = (0, 255, 255)
+CYAN   = (255, 255, 0)
 
 # Line width
 CONTOUR_LINE_WIDTH = 1

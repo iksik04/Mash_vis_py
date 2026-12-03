@@ -27,13 +27,13 @@ def _draw_handles(vis: np.ndarray, roi: SingleROI, ref_center,
 
     for pt in corners:
         cv2.circle(vis, (int(round(pt[0])), int(round(pt[1]))),
-                   int(round(handle_r)), c.YELLOW, c.ROI_LINE_WIDTH)
+                   int(round(handle_r)), c.CYAN, c.ROI_LINE_WIDTH)
     cv2.circle(vis, (int(round(mids[0][0])), int(round(mids[0][1]))),
-               int(round(rot_r)), c.YELLOW, c.ROI_LINE_WIDTH)
+               int(round(rot_r)), c.CYAN, c.ROI_LINE_WIDTH)
 
     center = corners.mean(axis=0)
     cv2.drawMarker(vis, (int(round(center[0])), int(round(center[1]))),
-                   c.YELLOW, cv2.MARKER_CROSS, 14, c.ROI_LINE_WIDTH)
+                   c.CYAN, cv2.MARKER_CROSS, 14, c.ROI_LINE_WIDTH)
     return vis
 
 
@@ -240,7 +240,7 @@ class ROIController(QObject):
     # Rendering
     # ------------------------------------------------------------------
     def render_overlay(self, canvas: np.ndarray) -> np.ndarray:
-        """Draw all ROIs on `canvas`. Selected -> YELLOW + handles,
+        """Draw all ROIs on `canvas`. Selected -> CYAN + handles,
         others -> BLUE. `canvas` is expected to be BGR (not modified in place)."""
         ctx = self._app_ctx.ref_context
         if ctx is None or ctx.center is None or canvas is None:
@@ -248,7 +248,7 @@ class ROIController(QObject):
         vis = canvas
         for name, roi in self._rois.items():
             selected = (name == self._selected)
-            color = c.YELLOW if selected else c.BLUE
+            color = c.CYAN if selected else c.BLUE
             vis = roi.render(vis, ref_center=ctx.center, delta_angle=0.0,
                              color=color, width=c.ROI_LINE_WIDTH)
             if selected:

@@ -16,14 +16,14 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QSizePolicy, QSpacerItem, QVBoxLayout,
-    QWidget)
+    QPushButton, QSizePolicy, QSlider, QSpacerItem,
+    QVBoxLayout, QWidget)
 
 class Ui_ROI_settings_widget(object):
     def setupUi(self, ROI_settings_widget):
         if not ROI_settings_widget.objectName():
             ROI_settings_widget.setObjectName(u"ROI_settings_widget")
-        ROI_settings_widget.resize(489, 521)
+        ROI_settings_widget.resize(489, 494)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
@@ -60,6 +60,7 @@ class Ui_ROI_settings_widget(object):
         self.horizontalLayout.setSpacing(0)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.verticalLayout_2 = QVBoxLayout()
+        self.verticalLayout_2.setSpacing(0)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.widget_2 = QWidget(ROI_settings_widget)
         self.widget_2.setObjectName(u"widget_2")
@@ -238,37 +239,82 @@ class Ui_ROI_settings_widget(object):
 
         self.ocr_params_panel = QWidget(ROI_settings_widget)
         self.ocr_params_panel.setObjectName(u"ocr_params_panel")
-        self.ocr_params_panel.setEnabled(True)
         sizePolicy1.setHeightForWidth(self.ocr_params_panel.sizePolicy().hasHeightForWidth())
         self.ocr_params_panel.setSizePolicy(sizePolicy1)
-        self.ocr_params_panel.setMinimumSize(QSize(0, 50))
-        self.ocr_params_panel.setMaximumSize(QSize(16777215, 50))
-        self.horizontalLayout_12 = QHBoxLayout(self.ocr_params_panel)
-        self.horizontalLayout_12.setObjectName(u"horizontalLayout_12")
-        self.label_9 = QLabel(self.ocr_params_panel)
-        self.label_9.setObjectName(u"label_9")
+        self.ocr_params_panel.setMinimumSize(QSize(0, 100))
+        self.ocr_params_panel.setMaximumSize(QSize(16777215, 100))
+        self.verticalLayout_5 = QVBoxLayout(self.ocr_params_panel)
+        self.verticalLayout_5.setSpacing(6)
+        self.verticalLayout_5.setObjectName(u"verticalLayout_5")
+        self.verticalLayout_5.setContentsMargins(9, 9, 9, 9)
+        self.horizontalLayout_4 = QHBoxLayout()
+        self.horizontalLayout_4.setObjectName(u"horizontalLayout_4")
+        self.label_5 = QLabel(self.ocr_params_panel)
+        self.label_5.setObjectName(u"label_5")
 
-        self.horizontalLayout_12.addWidget(self.label_9)
+        self.horizontalLayout_4.addWidget(self.label_5)
 
         self.ROI_validation_string_edit = QLineEdit(self.ocr_params_panel)
         self.ROI_validation_string_edit.setObjectName(u"ROI_validation_string_edit")
+        self.ROI_validation_string_edit.setMaximumSize(QSize(167777, 16777215))
 
-        self.horizontalLayout_12.addWidget(self.ROI_validation_string_edit)
+        self.horizontalLayout_4.addWidget(self.ROI_validation_string_edit)
 
-        self.label_12 = QLabel(self.ocr_params_panel)
-        self.label_12.setObjectName(u"label_12")
 
-        self.horizontalLayout_12.addWidget(self.label_12)
+        self.verticalLayout_5.addLayout(self.horizontalLayout_4)
 
-        self.ROI_OCR_bin_thereshold_edit = QLineEdit(self.ocr_params_panel)
+        self.horizontalLayout_13 = QHBoxLayout()
+        self.horizontalLayout_13.setSpacing(0)
+        self.horizontalLayout_13.setObjectName(u"horizontalLayout_13")
+        self.widget_8 = QWidget(self.ocr_params_panel)
+        self.widget_8.setObjectName(u"widget_8")
+        sizePolicy1.setHeightForWidth(self.widget_8.sizePolicy().hasHeightForWidth())
+        self.widget_8.setSizePolicy(sizePolicy1)
+        self.widget_8.setMinimumSize(QSize(0, 50))
+        self.widget_8.setMaximumSize(QSize(16777215, 50))
+        self.horizontalLayout_14 = QHBoxLayout(self.widget_8)
+        self.horizontalLayout_14.setObjectName(u"horizontalLayout_14")
+        self.horizontalLayout_14.setContentsMargins(0, 0, 0, 0)
+        self.label_10 = QLabel(self.widget_8)
+        self.label_10.setObjectName(u"label_10")
+
+        self.horizontalLayout_14.addWidget(self.label_10)
+
+        self.ROI_OCR_bin_thereshold_edit = QLineEdit(self.widget_8)
         self.ROI_OCR_bin_thereshold_edit.setObjectName(u"ROI_OCR_bin_thereshold_edit")
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy3.setHorizontalStretch(0)
+        sizePolicy3.setVerticalStretch(0)
+        sizePolicy3.setHeightForWidth(self.ROI_OCR_bin_thereshold_edit.sizePolicy().hasHeightForWidth())
+        self.ROI_OCR_bin_thereshold_edit.setSizePolicy(sizePolicy3)
         self.ROI_OCR_bin_thereshold_edit.setMaximumSize(QSize(100, 16777215))
 
-        self.horizontalLayout_12.addWidget(self.ROI_OCR_bin_thereshold_edit)
+        self.horizontalLayout_14.addWidget(self.ROI_OCR_bin_thereshold_edit)
 
-        self.horizontalSpacer_8 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.ROI_OCR_bin_thereshold_slider = QSlider(self.widget_8)
+        self.ROI_OCR_bin_thereshold_slider.setObjectName(u"ROI_OCR_bin_thereshold_slider")
+        sizePolicy2.setHeightForWidth(self.ROI_OCR_bin_thereshold_slider.sizePolicy().hasHeightForWidth())
+        self.ROI_OCR_bin_thereshold_slider.setSizePolicy(sizePolicy2)
+        self.ROI_OCR_bin_thereshold_slider.setMinimumSize(QSize(200, 0))
+        self.ROI_OCR_bin_thereshold_slider.setMaximumSize(QSize(200, 16777215))
+        self.ROI_OCR_bin_thereshold_slider.setMaximum(255)
+        self.ROI_OCR_bin_thereshold_slider.setValue(127)
+        self.ROI_OCR_bin_thereshold_slider.setTracking(True)
+        self.ROI_OCR_bin_thereshold_slider.setOrientation(Qt.Orientation.Horizontal)
+        self.ROI_OCR_bin_thereshold_slider.setTickPosition(QSlider.TickPosition.TicksAbove)
+        self.ROI_OCR_bin_thereshold_slider.setTickInterval(10)
 
-        self.horizontalLayout_12.addItem(self.horizontalSpacer_8)
+        self.horizontalLayout_14.addWidget(self.ROI_OCR_bin_thereshold_slider)
+
+        self.horizontalSpacer_7 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_14.addItem(self.horizontalSpacer_7)
+
+
+        self.horizontalLayout_13.addWidget(self.widget_8)
+
+
+        self.verticalLayout_5.addLayout(self.horizontalLayout_13)
 
 
         self.verticalLayout.addWidget(self.ocr_params_panel)
@@ -279,8 +325,8 @@ class Ui_ROI_settings_widget(object):
         self.widget_9.setSizePolicy(sizePolicy1)
         self.widget_9.setMinimumSize(QSize(0, 50))
         self.widget_9.setMaximumSize(QSize(16777215, 50))
-        self.horizontalLayout_14 = QHBoxLayout(self.widget_9)
-        self.horizontalLayout_14.setObjectName(u"horizontalLayout_14")
+        self.horizontalLayout_15 = QHBoxLayout(self.widget_9)
+        self.horizontalLayout_15.setObjectName(u"horizontalLayout_15")
         self.select_contour_params_btn = QPushButton(self.widget_9)
         self.select_contour_params_btn.setObjectName(u"select_contour_params_btn")
         sizePolicy2.setHeightForWidth(self.select_contour_params_btn.sizePolicy().hasHeightForWidth())
@@ -289,43 +335,59 @@ class Ui_ROI_settings_widget(object):
         self.select_contour_params_btn.setIcon(icon)
         self.select_contour_params_btn.setCheckable(True)
 
-        self.horizontalLayout_14.addWidget(self.select_contour_params_btn)
+        self.horizontalLayout_15.addWidget(self.select_contour_params_btn)
 
-        self.label_10 = QLabel(self.widget_9)
-        self.label_10.setObjectName(u"label_10")
+        self.label_11 = QLabel(self.widget_9)
+        self.label_11.setObjectName(u"label_11")
 
-        self.horizontalLayout_14.addWidget(self.label_10)
+        self.horizontalLayout_15.addWidget(self.label_11)
 
-        self.horizontalSpacer_7 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.horizontalSpacer_9 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.horizontalLayout_14.addItem(self.horizontalSpacer_7)
+        self.horizontalLayout_15.addItem(self.horizontalSpacer_9)
 
 
         self.verticalLayout.addWidget(self.widget_9)
 
         self.contour_params_panel = QWidget(ROI_settings_widget)
         self.contour_params_panel.setObjectName(u"contour_params_panel")
-        self.contour_params_panel.setEnabled(True)
         sizePolicy1.setHeightForWidth(self.contour_params_panel.sizePolicy().hasHeightForWidth())
         self.contour_params_panel.setSizePolicy(sizePolicy1)
         self.contour_params_panel.setMinimumSize(QSize(0, 50))
         self.contour_params_panel.setMaximumSize(QSize(16777215, 50))
-        self.horizontalLayout_15 = QHBoxLayout(self.contour_params_panel)
-        self.horizontalLayout_15.setObjectName(u"horizontalLayout_15")
+        self.horizontalLayout_16 = QHBoxLayout(self.contour_params_panel)
+        self.horizontalLayout_16.setObjectName(u"horizontalLayout_16")
         self.label_13 = QLabel(self.contour_params_panel)
         self.label_13.setObjectName(u"label_13")
 
-        self.horizontalLayout_15.addWidget(self.label_13)
+        self.horizontalLayout_16.addWidget(self.label_13)
 
         self.ROI_contours_bin_thereshold_edit = QLineEdit(self.contour_params_panel)
         self.ROI_contours_bin_thereshold_edit.setObjectName(u"ROI_contours_bin_thereshold_edit")
+        sizePolicy3.setHeightForWidth(self.ROI_contours_bin_thereshold_edit.sizePolicy().hasHeightForWidth())
+        self.ROI_contours_bin_thereshold_edit.setSizePolicy(sizePolicy3)
         self.ROI_contours_bin_thereshold_edit.setMaximumSize(QSize(100, 16777215))
 
-        self.horizontalLayout_15.addWidget(self.ROI_contours_bin_thereshold_edit)
+        self.horizontalLayout_16.addWidget(self.ROI_contours_bin_thereshold_edit)
 
-        self.horizontalSpacer_9 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.ROI_contours_bin_thereshold_slider = QSlider(self.contour_params_panel)
+        self.ROI_contours_bin_thereshold_slider.setObjectName(u"ROI_contours_bin_thereshold_slider")
+        sizePolicy2.setHeightForWidth(self.ROI_contours_bin_thereshold_slider.sizePolicy().hasHeightForWidth())
+        self.ROI_contours_bin_thereshold_slider.setSizePolicy(sizePolicy2)
+        self.ROI_contours_bin_thereshold_slider.setMinimumSize(QSize(200, 0))
+        self.ROI_contours_bin_thereshold_slider.setMaximumSize(QSize(200, 16777215))
+        self.ROI_contours_bin_thereshold_slider.setMaximum(255)
+        self.ROI_contours_bin_thereshold_slider.setValue(127)
+        self.ROI_contours_bin_thereshold_slider.setTracking(True)
+        self.ROI_contours_bin_thereshold_slider.setOrientation(Qt.Orientation.Horizontal)
+        self.ROI_contours_bin_thereshold_slider.setTickPosition(QSlider.TickPosition.TicksAbove)
+        self.ROI_contours_bin_thereshold_slider.setTickInterval(10)
 
-        self.horizontalLayout_15.addItem(self.horizontalSpacer_9)
+        self.horizontalLayout_16.addWidget(self.ROI_contours_bin_thereshold_slider)
+
+        self.horizontalSpacer_10 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_16.addItem(self.horizontalSpacer_10)
 
 
         self.verticalLayout.addWidget(self.contour_params_panel)
@@ -346,10 +408,12 @@ class Ui_ROI_settings_widget(object):
         self.label_7.setText(QCoreApplication.translate("ROI_settings_widget", u"angle:", None))
         self.select_OCR_params_btn.setText("")
         self.label_8.setText(QCoreApplication.translate("ROI_settings_widget", u"OCR", None))
-        self.label_9.setText(QCoreApplication.translate("ROI_settings_widget", u"Validation string:", None))
-        self.label_12.setText(QCoreApplication.translate("ROI_settings_widget", u"ocr bin thereshold:", None))
+        self.label_5.setText(QCoreApplication.translate("ROI_settings_widget", u"validation text:", None))
+        self.label_10.setText(QCoreApplication.translate("ROI_settings_widget", u"bin_thereshold:", None))
+        self.ROI_OCR_bin_thereshold_edit.setText(QCoreApplication.translate("ROI_settings_widget", u"127", None))
         self.select_contour_params_btn.setText("")
-        self.label_10.setText(QCoreApplication.translate("ROI_settings_widget", u"contours", None))
-        self.label_13.setText(QCoreApplication.translate("ROI_settings_widget", u"cont bin thereshold:", None))
+        self.label_11.setText(QCoreApplication.translate("ROI_settings_widget", u"Contour", None))
+        self.label_13.setText(QCoreApplication.translate("ROI_settings_widget", u"bin_thereshold:", None))
+        self.ROI_contours_bin_thereshold_edit.setText(QCoreApplication.translate("ROI_settings_widget", u"127", None))
     # retranslateUi
 
