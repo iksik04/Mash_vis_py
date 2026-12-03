@@ -222,7 +222,8 @@ class RefContextController(QObject):
         except FormError as e:
             self._log.err(f"save_refcontext: {e.message} ({e.field})")
             return
-
+        
+        ctx = self._session.context
         try:
             path = js.save_ref_context(
                 self._session.context,
@@ -235,11 +236,21 @@ class RefContextController(QObject):
             self._log.err(str(e))
             return
 
-        self._app_ctx.set_ref_context(self._session.context)
+        self._session = None
+        self._camera.pause()
+        self._app_ctx.set_ref_context(ctx)
         self._app_ctx.set_ref_context_path(path)
+        self._set_state(self.LOADED)
+
+        self._render_preview(
+            ip.render_img(
+                image=ctx.bgr_img,
+                contours=[ctx.ext_contour],
+                center=True,
+            )
+        )
         self._log.mes(f"saved RefContext -> {path}")
         self.saved.emit(path)
-        self.close_session(resume_live=True)
 
 
     def set_form_provider(self, provider) -> None:
