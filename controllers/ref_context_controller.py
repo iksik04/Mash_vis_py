@@ -190,11 +190,12 @@ class RefContextController(QObject):
         self._close_session_internal(resume_live=False)
         self._camera.pause()
         self._app_ctx.set_ref_context(ctx)
+        self._app_ctx.set_ref_context_path(path) 
         self._set_state(self.LOADED)
 
         self._render_preview(
             ip.render_img(
-                image=ctx.bin_img,
+                image=ctx.bgr_img,
                 contours=[ctx.ext_contour],
                 center=True,
             )
@@ -235,6 +236,7 @@ class RefContextController(QObject):
             return
 
         self._app_ctx.set_ref_context(self._session.context)
+        self._app_ctx.set_ref_context_path(path)
         self._log.mes(f"saved RefContext -> {path}")
         self.saved.emit(path)
         self.close_session(resume_live=True)
