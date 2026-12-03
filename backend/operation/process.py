@@ -9,18 +9,17 @@ Raises IOError if the frame cannot be read.
 """
 def grab_frame(cam_index: int = c.CAM_INDEX):
     cap = cv2.VideoCapture(cam_index)
-    frame = None
-    if cap.isOpened():
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, c.CAM_WIDTH)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, c.CAM_HEIGHT) 
+    try:
+        if cap.isOpened():
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, c.CAM_WIDTH)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, c.CAM_HEIGHT)
 
-        ok, frame = cap.read()
+            ok, frame = cap.read()
+            if ok and frame is not None:
+                return frame
+    finally:
         cap.release()
-        if ok and frame is not None:
-            return frame
-    if frame is None:
-        raise IOError("--ERR: grab_frame can not get frame")
-    return frame
+    raise IOError("--ERR: grab_frame can not get frame")
 
 
 
