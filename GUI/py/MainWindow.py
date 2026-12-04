@@ -2,7 +2,7 @@
 import os
 
 import pytesseract
-from PySide6.QtCore import Qt, QEvent, Slot
+from PySide6.QtCore import QEvent, Slot
 from PySide6.QtWidgets import QMainWindow, QFileDialog
 
 from ..main_wind import Ui_mainWindow
@@ -10,12 +10,9 @@ from backend import constants as c
 from backend import img_process as ip
 from backend.ref_context_form import RefContextForm
 
+from core.app_facade import AppFacade
 
-from controllers.log_controller import LogController
-from controllers.app_context import AppContext
 from controllers.ref_context_controller import RefContextController
-from controllers.camera_controller import CameraController
-from controllers.roi_controller import ROIController
 
 from frontend.widgets.log_panel import LogPanel
 from frontend.widgets.preview_view import PreviewView
@@ -30,16 +27,17 @@ class MainWindow(QMainWindow):
         self.ui = Ui_mainWindow()
         self.ui.setupUi(self)
 
-        # --- logging ---
-        self._log_ctrl = LogController(self)
-        self._log = LogPanel(self.ui.log_bar_panel)
-        self._log_ctrl.log.connect(self._log.append)
+        # --- app facade (single entry point for business logic) -----------------
+        self.app = AppFacade(self)
 
-        # --- preview / camera ---
+        # --- logging view -------------------------------------------------------
+        self._log = LogPanel(self.ui.log_bar_panel)
+        self.app.log.log.connect(self._log.append)
+
+        # --- preview / camera ---------------------------------------------------
         self._preview = PreviewView(self.ui.main_img)
-        self._camera = CameraController(self)
-        self._camera.frame_ready.connect(self._on_camera_frame)
-        self._camera.error.connect(self._on_camera_error)
+        self.app.camera.frame_ready.connect(self._on_camera_frame)
+        self.app.camera.error.connect(self._on_camera_error)
 
         # --- RefContext fields ---
         self._fields = LinkedIntFieldRegistry(self)
@@ -56,39 +54,34 @@ class MainWindow(QMainWindow):
         self._fields.field("bin_threshold").value_changed.connect(self._on_field_changed)
         self._fields.field("min_contour_len").value_changed.connect(self._on_field_changed)
 
-        # --- app context / controllers ---
-        self._app_ctx = AppContext(self)
-        self._ref_ctrl = RefContextController(
-            log=self._log_ctrl,
-            app_ctx=self._app_ctx,
-            camera=self._camera,
-            parent=self,
-        )
-        self._ref_ctrl.preview_ready.connect(self._show_canvas)
-        self._ref_ctrl.params_applied.connect(self._on_params_applied)
-        self._ref_ctrl.set_seed_provider(self._read_params_from_form)
-        self._ref_ctrl.set_form_provider(self._build_ref_context_form)
-        self._ref_ctrl.loaded.connect(self._on_ref_loaded)
-        self._ref_ctrl.state_changed.connect(self._on_ref_state_changed)
+        # --- wire facade controllers to MainWindow handlers ---------------------
+        self.app.ref_context.preview_ready.connect(self._show_canvas)
+        self.app.ref_context.params_applied.connect(self._on_params_applied)
+        self.app.ref_context.set_seed_provider(self._read_params_from_form)
+        self.app.ref_context.set_form_provider(self._build_ref_context_form)
+        self.app.ref_context.loaded.connect(self._on_ref_loaded)
+        self.app.ref_context.state_changed.connect(self._on_ref_state_changed)
 
-        self._roi_ctrl = ROIController(self._log_ctrl, self._app_ctx, parent=self)
-        self._roi_ctrl.rois_changed.connect(self._on_rois_changed)
-        self._roi_ctrl.loaded.connect(self._on_rois_loaded)
-        self._roi_ctrl.saved.connect(self._on_rois_saved)
-        self._roi_ctrl.roi_params_changed.connect(self._on_roi_params_changed)
+        self.app.roi.rois_changed.connect(self._on_rois_changed)
+        self.app.roi.loaded.connect(self._on_rois_loaded)
+        self.app.roi.saved.connect(self._on_rois_saved)
+        self.app.roi.roi_params_changed.connect(self._on_roi_params_changed)
 
+        # --- ROI editor (UI) bound to facade.roi --------------------------------
         self._roi_editor = RoiEditor(self.ui.main_img, self._preview, parent=self)
-        self._roi_editor.set_controller(self._roi_ctrl)
+        self._roi_editor.set_controller(self.app.roi)
         self._roi_editor.geometry_dragged.connect(self._on_geometry_dragged)
-        self._roi_editor.roi_clicked.connect(self._roi_ctrl.select)
+        self._roi_editor.roi_clicked.connect(self.app.roi.select)
 
+        # --- ROI manager panel (UI) bound to facade.roi -------------------------
         self._roi_panel = RoiManagerPanel(
             layout_target=self.ui.verticalLayout_8,
             spacer_target=self.ui.verticalSpacer,
-            roi_controller=self._roi_ctrl,
-            log=self._log_ctrl,
+            roi_controller=self.app.roi,
+            log=self.app.log,
             parent=self,
         )
+
         self._roi_panel.ocr_params_toggled.connect(self._on_ocr_toggled)
         self._roi_panel.contour_params_toggled.connect(self._on_contour_toggled)
         self._roi_panel.previewed_roi_removed.connect(self._on_previewed_roi_removed)
@@ -104,7 +97,7 @@ class MainWindow(QMainWindow):
         self.ui.main_img.installEventFilter(self)
 
         self.ui.cancelRefContext_btn.setEnabled(False)
-        self._camera.start()
+        self.app.camera.start()
 
     # ==================================================================
     # Setup
@@ -121,9 +114,9 @@ class MainWindow(QMainWindow):
         self.ui.RefContext_ROIs_page_btns.idClicked.connect(self._on_refcontext_rois_btn_clicked)
 
         # RefContext buttons
-        self.ui.select_RefContext_params_btn.clicked.connect(self._ref_ctrl.start_tuning)
-        self.ui.cancelRefContext_btn.clicked.connect(self._ref_ctrl.cancel)
-        self.ui.saveRefContext_btn.clicked.connect(self._ref_ctrl.save)
+        self.ui.select_RefContext_params_btn.clicked.connect(self.app.ref_context.start_tuning)
+        self.ui.cancelRefContext_btn.clicked.connect(self.app.ref_context.cancel)
+        self.ui.saveRefContext_btn.clicked.connect(self.app.ref_context.save)
         self.ui.loadRefContext_btn.clicked.connect(self._on_load_refcontext)
 
         # ROI buttons
@@ -164,7 +157,7 @@ class MainWindow(QMainWindow):
     # ==================================================================
     def _base_canvas(self):
         """BGR + contour from current RefContext, or None."""
-        ctx = self._app_ctx.ref_context
+        ctx = self.app.app_ctx.ref_context
         if ctx is None:
             return None
         return ip.render_img(image=ctx.bgr_img, contours=[ctx.ext_contour], center=True)
@@ -176,7 +169,7 @@ class MainWindow(QMainWindow):
         # Remember the base canvas (without overlay) so _on_rois_changed can repaint
         if canvas is not self._last_base_canvas:
             self._last_base_canvas = canvas
-        out = self._roi_ctrl.render_overlay(canvas) if self._roi_ctrl.rois else canvas
+        out = self.app.roi.render_overlay(canvas) if self.app.roi.rois else canvas
         self._preview.set_frame(out)
 
     def _refresh_from_base(self):
@@ -189,7 +182,7 @@ class MainWindow(QMainWindow):
     # ==================================================================
     @Slot(object)
     def _on_camera_frame(self, frame):
-        if self._app_ctx.ref_context is not None:
+        if self.app.app_ctx.ref_context is not None:
             return  # in LOADED/TUNING we show the static RefContext canvas
         if self._active_preview is not None:
             return  # preview mode takes over main_img
@@ -214,7 +207,7 @@ class MainWindow(QMainWindow):
         )
         # On LOADED->IDLE (cancel), drop ROI state too
         if state == RefContextController.IDLE:
-            self._roi_ctrl.clear()
+            self.app.roi.clear()
             self._roi_panel.clear()
             self._last_base_canvas = None
 
@@ -226,11 +219,11 @@ class MainWindow(QMainWindow):
         )
         if not path:
             return
-        self._ref_ctrl.load(path)
+        self.app.ref_context.load(path)
 
     @Slot()
     def _on_field_changed(self):
-        self._ref_ctrl.update_params(
+        self.app.ref_context.update_params(
             bt=self._fields.value("bin_threshold"),
             ml=self._fields.value("min_contour_len"),
         )
@@ -259,33 +252,33 @@ class MainWindow(QMainWindow):
     # ==================================================================
     @Slot()
     def _on_add_roi(self):
-        self._roi_ctrl.add_roi()
+        self.app.roi.add_roi()
 
     @Slot()
     def _on_copy_roi(self):
-        name = self._roi_ctrl.selected_name
+        name = self.app.roi.selected_name
         if not name:
             self._log.err("copy ROI: nothing selected")
             return
-        self._roi_ctrl.copy_roi(name)
+        self.app.roi.copy_roi(name)
 
     @Slot()
     def _on_delete_roi(self):
-        name = self._roi_ctrl.selected_name
+        name = self.app.roi.selected_name
         if not name:
             self._log.err("delete ROI: nothing selected")
             return
-        self._roi_ctrl.remove_roi(name)
+        self.app.roi.remove_roi(name)
 
     @Slot()
     def _on_cancel_roi(self):
-        self._roi_ctrl.select(None)
+        self.app.roi.select(None)
 
     @Slot()
     def _on_save_roi(self):
         json_name = self.ui.ROIs_filename_edit.text().strip() or c.MULTIROI_JSON_NAME
         modes = self._roi_panel.get_validation_modes()
-        self._roi_ctrl.save(json_name, validation_modes=modes)
+        self.app.roi.save(json_name, validation_modes=modes)
 
     @Slot()
     def _on_load_rois(self):
@@ -295,7 +288,7 @@ class MainWindow(QMainWindow):
         )
         if not path:
             return
-        self._roi_ctrl.load(path)
+        self.app.roi.load(path)
 
     @Slot(str)
     def _on_previewed_roi_removed(self, name: str) -> None:
@@ -323,7 +316,7 @@ class MainWindow(QMainWindow):
     @Slot(str)
     def _on_rois_loaded(self, path: str):
         self._roi_panel.clear()
-        # roi_ctrl.load() already populated self._roi_ctrl.rois and emitted
+        # roi_ctrl.load() already populated self.app.roi.rois and emitted
         # roi_added for each one, which RoiManagerPanel handled automatically.
         self.ui.ROIs_filename_edit.setText(os.path.basename(path))
         self._roi_editor.reset_zoom()
@@ -345,7 +338,7 @@ class MainWindow(QMainWindow):
     @Slot(str, dict)
     def _on_geometry_dragged(self, name: str, kw: dict):
         # Model first, then sync the widget fields (no emit)
-        self._roi_ctrl.update_geometry(name, **kw)
+        self.app.roi.update_geometry(name, **kw)
         w = self._roi_panel.get_widget(name)
         if w is not None:
             w.apply_geometry(**kw)
@@ -410,7 +403,7 @@ class MainWindow(QMainWindow):
     def _show_ocr_preview(self, name: str):
         """Delegate OCR preview generation to the controller."""
         try:
-            img = self._roi_ctrl.get_ocr_preview_image(name)
+            img = self.app.roi.get_ocr_preview_image(name)
             if img is not None:
                 self._preview.set_frame(img)
         except pytesseract.TesseractNotFoundError:
@@ -419,7 +412,7 @@ class MainWindow(QMainWindow):
 
     def _show_contour_preview(self, name: str):
         """Delegate contour preview generation to the controller."""
-        img = self._roi_ctrl.get_contour_preview_image(name)
+        img = self.app.roi.get_contour_preview_image(name)
         if img is not None:
             self._preview.set_frame(img)
 
@@ -427,5 +420,5 @@ class MainWindow(QMainWindow):
     # Close
     # ==================================================================
     def closeEvent(self, event):
-        self._camera.stop()
+        self.app.camera.stop()
         super().closeEvent(event)
