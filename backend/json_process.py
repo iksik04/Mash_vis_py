@@ -176,14 +176,14 @@ def save_ref_context(ref_ctx: "RefImgContext",
                      ref_img_name: str = c.REF_IMG_NAME,
                      ref_bin_img_name: str = c.REF_BIN_IMG_NAME,
                      version: int = 1) -> str:
-
     if ref_ctx.ext_contour is None or ref_ctx.center is None:
         raise ValueError("--ERR: save_ref_context context is not built "
                          "(ext_contour/center is None). Call build_ref_context() first.")
     if ref_ctx.bin_img is None:
         raise ValueError("--ERR: save_ref_context bin_img is None. "
                          "Call build_ref_context() first.")
-
+    ref_ctx.ref_img_name = ref_img_name
+    ref_ctx.ref_bin_img_name = ref_bin_img_name
     json_name = _ensure_ext(json_name, c.REF_JSON_EXT)
     ref_img_name = _ensure_ext(ref_img_name, c.REF_IMG_EXT)
     ref_bin_img_name = _ensure_ext(ref_bin_img_name, c.REF_BIN_EXT)
@@ -229,7 +229,6 @@ Returns the filled RefImgContext instance.
 def read_ref_context(json_path: str, expected_version: int = 1) -> "RefImgContext":
     data = _read_json(json_path)
     caller = "read_ref_context"
-
     _check_version(data, expected_version, caller)
     _require_keys(
         data,
@@ -243,25 +242,19 @@ def read_ref_context(json_path: str, expected_version: int = 1) -> "RefImgContex
         caller,
         section="params",
     )
-
     params = data["params"]
     base_dir = os.path.dirname(os.path.abspath(json_path))
-
     ref_img_path = os.path.join(base_dir, data["reference_image"])
     bgr_img = cv2.imread(ref_img_path, cv2.IMREAD_COLOR)
     if bgr_img is None:
         raise IOError(f"--ERR: {caller} failed to read image: {ref_img_path}")
-
     ref_bin_img_path = os.path.join(base_dir, data["reference_bin_image"])
     bin_img = cv2.imread(ref_bin_img_path, cv2.IMREAD_GRAYSCALE)
     if bin_img is None:
         raise IOError(f"--ERR: {caller} failed to read binary image: {ref_bin_img_path}")
-
     ext_contour = np.array(data["reference_contour"], dtype=np.float32).reshape(-1, 1, 2)
     ext_contour = ext_contour.astype(np.int32)
-
     center = _parse_pair(data["reference_center"], "reference_center", caller)
-
     return RefImgContext(
         bgr_img=bgr_img,
         ref_low_threshold=int(params["reference_low_threshold"]),
@@ -269,6 +262,8 @@ def read_ref_context(json_path: str, expected_version: int = 1) -> "RefImgContex
         bin_img=bin_img,
         ext_contour=ext_contour,
         center=center,
+        ref_img_name=str(data["reference_image"]),
+        ref_bin_img_name=str(data["reference_bin_image"]),
     )
 
 

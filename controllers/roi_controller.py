@@ -273,7 +273,6 @@ class ROIController(QObject):
             self._log.err("save ROI: save RefContext first "
                           "(no context JSON on disk)")
             return None
-
         multi = MultiROI(reference=self._app_ctx.ref_context)
         try:
             for r in self._rois.values():
@@ -281,7 +280,6 @@ class ROIController(QObject):
         except KeyError as e:
             self._log.err(str(e))
             return None
-
         try:
             path = js.save_MultiROI(
                 multi,
@@ -294,8 +292,8 @@ class ROIController(QObject):
         except Exception as e:
             self._log.err(str(e))
             return None
-
         self._app_ctx.set_multi_roi(multi)
+        self._app_ctx.set_multi_roi_path(path)
         self._log.mes(f"MultiROI saved -> {path}")
         self.saved.emit(path)
         return path
@@ -306,8 +304,6 @@ class ROIController(QObject):
         except Exception as e:
             self._log.err(str(e))
             return
-
-        # Resolve `reference_context_file` (json_process returns only MultiROI).
         try:
             data = js._read_json(path)
             rc = data.get("reference_context_file", "")
@@ -317,14 +313,12 @@ class ROIController(QObject):
         except Exception as e:
             self._log.err(f"load ROI: cannot resolve reference context path: {e}")
             return
-
         self._app_ctx.set_ref_context(multi.reference)
         self._app_ctx.set_ref_context_path(ref_ctx_path)
-
         self._app_ctx.set_multi_roi(multi)
+        self._app_ctx.set_multi_roi_path(path)
         self._rois = dict(multi.rois)
         self._selected = None
-
         self._log.mes(f"MultiROI loaded <- {path} ({len(self._rois)} ROI)")
         self.loaded.emit(path)
         for roi in self._rois.values():

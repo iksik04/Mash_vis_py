@@ -20,6 +20,7 @@ from frontend.widgets.linked_int_field import LinkedIntField, LinkedIntFieldRegi
 from frontend.widgets.roi_editor import RoiEditor
 from frontend.widgets.roi_manager_panel import RoiManagerPanel
 
+_ACTIVE_BTN_STYLE = "background-color: #4CAF50; color: white;"
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -41,6 +42,7 @@ class MainWindow(QMainWindow):
         self.ui.main_img.installEventFilter(self)
         self.ui.cancelRefContext_btn.setEnabled(False)
         self.app.camera.start()
+        self._sync_ui_to_state()
 
     # ==================================================================
     # Setup
@@ -113,6 +115,12 @@ class MainWindow(QMainWindow):
         self._roi_panel.contour_params_toggled.connect(self._on_contour_toggled)
         self._roi_panel.previewed_roi_removed.connect(self._on_previewed_roi_removed)
         self._roi_panel.previewed_roi_renamed.connect(self._on_previewed_roi_renamed)
+
+        # AppContext state -> UI sync
+        self.app.app_ctx.ref_context_changed.connect(lambda _: self._sync_ui_to_state())
+        self.app.app_ctx.multi_roi_changed.connect(lambda _: self._sync_ui_to_state())
+        self.app.app_ctx.ref_context_path_changed.connect(lambda _: self._sync_ui_to_state())
+        self.app.app_ctx.multi_roi_path_changed.connect(lambda _: self._sync_ui_to_state())
 
         # Validation/Settings pages
         self.ui.settings_validation_page_btns.setId(self.ui.validation_page_btn, 0)
@@ -205,6 +213,63 @@ class MainWindow(QMainWindow):
         self._log.err(msg)
 
     # ==================================================================
+    # State synchronization
+    # ==================================================================
+    def _sync_ui_to_state(self) -> None:
+        """Synchronize buttons, page fields, and cancel-enable state
+        to the current (ref_context, multi_roi) pair."""
+        ctx = self.app.app_ctx.ref_context
+        mr = self.app.app_ctx.multi_roi
+        rc_path = self.app.app_ctx.ref_context_path
+        mr_path = self.app.app_ctx.multi_roi_path
+
+        rc_active = ctx is not None
+        mr_active = mr is not None
+
+        # --- Button coloring ---
+        self.ui.RefContext_page_btn.setStyleSheet(
+            _ACTIVE_BTN_STYLE if rc_active else ""
+        )
+        self.ui.ROIs_page_btn.setStyleSheet(
+            _ACTIVE_BTN_STYLE if mr_active else ""
+        )
+
+        # --- Cancel button enable ---
+        self.ui.cancelRefContext_btn.setEnabled(rc_active)
+
+        # --- RefContext page fields ---
+        if rc_active:
+            self.ui.RefContext_filename_edit.setText(
+                os.path.basename(rc_path) if rc_path else ""
+            )
+            self.ui.ref_img_name_edit.setText(ctx.ref_img_name or "")
+            self.ui.ref_bin_img_name_edit.setText(ctx.ref_bin_img_name or "")
+            self._fields.field("bin_threshold").set_value(
+                int(ctx.ref_low_threshold), emit=False
+            )
+            self._fields.field("min_contour_len").set_value(
+                int(ctx.min_ext_contour_length), emit=False
+            )
+        else:
+            self.ui.RefContext_filename_edit.clear()
+            self.ui.ref_img_name_edit.clear()
+            self.ui.ref_bin_img_name_edit.clear()
+            self._fields.field("bin_threshold").set_value(
+                c.REF_CONTEXT_BIN_THRESHOLD, emit=False
+            )
+            self._fields.field("min_contour_len").set_value(
+                c.REF_CONTEXT_MIN_CONTOUR_LEN, emit=False
+            )
+
+        # --- MultiROI page fields ---
+        if mr_active:
+            self.ui.ROIs_filename_edit.setText(
+                os.path.basename(mr_path) if mr_path else ""
+            )
+        else:
+            self.ui.ROIs_filename_edit.clear()
+
+    # ==================================================================
     # RefContext handlers
     # ==================================================================
     @Slot(str)
@@ -213,9 +278,6 @@ class MainWindow(QMainWindow):
 
     @Slot(str)
     def _on_ref_state_changed(self, state: str):
-        self.ui.cancelRefContext_btn.setEnabled(
-            state in (RefContextController.TUNING, RefContextController.LOADED)
-        )
         # On LOADED->IDLE (cancel), drop ROI state too
         if state == RefContextController.IDLE:
             self.app.roi.clear()
@@ -328,7 +390,6 @@ class MainWindow(QMainWindow):
     def _on_rois_loaded(self, path: str):
         self._roi_panel.clear()
 
-        self.ui.ROIs_filename_edit.setText(os.path.basename(path))
         self._roi_editor.reset_zoom()
         canvas = self._base_canvas()
         if canvas is not None:

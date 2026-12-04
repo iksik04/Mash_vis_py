@@ -23,6 +23,8 @@ class RefImgContext:
     bin_img: np.ndarray | None = None
     ext_contour: np.ndarray | None = None
     center: tuple | None = None
+    ref_img_name: str | None = None
+    ref_bin_img_name: str | None = None
 
     def build_ref_context(self):
         self.bin_img, self.ext_contour, self.center = extract_main_contour(
