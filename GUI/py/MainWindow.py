@@ -114,6 +114,30 @@ class MainWindow(QMainWindow):
         self._roi_panel.previewed_roi_removed.connect(self._on_previewed_roi_removed)
         self._roi_panel.previewed_roi_renamed.connect(self._on_previewed_roi_renamed)
 
+        # Validation/Settings pages
+        self.ui.settings_validation_page_btns.setId(self.ui.validation_page_btn, 0)
+        self.ui.settings_validation_page_btns.setId(self.ui.settings_page_btn, 1)
+        self.ui.settings_validation_page_btns.idClicked.connect(self._on_page_btn_clicked)
+
+        # RefContext/ROIs pages
+        self.ui.RefContext_ROIs_page_btns.setId(self.ui.RefContext_page_btn, 0)
+        self.ui.RefContext_ROIs_page_btns.setId(self.ui.ROIs_page_btn, 1)
+        self.ui.RefContext_ROIs_page_btns.idClicked.connect(self._on_refcontext_rois_btn_clicked)
+
+        # RefContext buttons
+        self.ui.select_RefContext_params_btn.clicked.connect(self.app.ref_context.start_tuning)
+        self.ui.cancelRefContext_btn.clicked.connect(self.app.ref_context.cancel)
+        self.ui.saveRefContext_btn.clicked.connect(self.app.ref_context.save)
+        self.ui.loadRefContext_btn.clicked.connect(self._on_load_refcontext)
+
+        # ROI buttons
+        self.ui.addROI_btn.clicked.connect(self._on_add_roi)
+        self.ui.copyROI_btn.clicked.connect(self._on_copy_roi)
+        self.ui.delROI_btn.clicked.connect(self._on_delete_roi)
+        self.ui.saveROI_btn.clicked.connect(self._on_save_roi)
+        self.ui.loadROIs_btn.clicked.connect(self._on_load_rois)
+        self.ui.cancelROI_btn.clicked.connect(self._on_cancel_roi)
+
     def _setup_initial_state(self):
         self.ui.validation_page_btn.setChecked(True)
         self.ui.validation_settings_stacked.setCurrentIndex(0)
@@ -303,8 +327,7 @@ class MainWindow(QMainWindow):
     @Slot(str)
     def _on_rois_loaded(self, path: str):
         self._roi_panel.clear()
-        # roi_ctrl.load() already populated self.app.roi.rois and emitted
-        # roi_added for each one, which RoiManagerPanel handled automatically.
+
         self.ui.ROIs_filename_edit.setText(os.path.basename(path))
         self._roi_editor.reset_zoom()
         canvas = self._base_canvas()

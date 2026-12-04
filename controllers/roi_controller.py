@@ -320,12 +320,15 @@ class ROIController(QObject):
 
         self._app_ctx.set_ref_context(multi.reference)
         self._app_ctx.set_ref_context_path(ref_ctx_path)
-        self._app_ctx.set_multi_roi(multi)
 
+        self._app_ctx.set_multi_roi(multi)
         self._rois = dict(multi.rois)
         self._selected = None
+
         self._log.mes(f"MultiROI loaded <- {path} ({len(self._rois)} ROI)")
         self.loaded.emit(path)
+        for roi in self._rois.values():
+            self.roi_added.emit(roi)
         self.rois_changed.emit()
 
     # ------------------------------------------------------------------
