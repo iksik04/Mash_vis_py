@@ -290,7 +290,6 @@ def save_MultiROI(multi_roi: "MultiROI",
                   json_name: str = c.MULTIROI_JSON_NAME,
                   version: int = 2,
                   validation_modes: dict[str, str | None] | None = None) -> str:
-
     if multi_roi is None:
         raise ValueError("--ERR: save_MultiROI multi_roi is None")
     if not isinstance(reference_context_path, str):
@@ -300,10 +299,14 @@ def save_MultiROI(multi_roi: "MultiROI",
             f"--ERR: save_MultiROI reference context file not found: "
             f"{reference_context_path}"
         )
-
+    
     os.makedirs(output_dir, exist_ok=True)
+    
+    # Ensure the .json extension is present (fixes missing extension on save)
+    json_name = _ensure_ext(json_name, c.REF_JSON_EXT)
+    
     json_path = os.path.join(output_dir, json_name)
-
+    
     # Portable form of the reference context path.
     ref_ctx_abs = os.path.abspath(reference_context_path)
     base_dir = os.path.abspath(output_dir)
@@ -312,29 +315,7 @@ def save_MultiROI(multi_roi: "MultiROI",
     except ValueError:
         # Different drives on Windows — fall back to absolute.
         ref_ctx_rel = ref_ctx_abs
-
-    rois_data = [
-        {
-            "name": roi.name,
-            "offset": [float(roi.offset[0]), float(roi.offset[1])],
-            "width": float(roi.width),
-            "height": float(roi.height),
-            "rotation_angle": float(roi.rotation_angle),
-            "validation": {
-                "data": {
-                    "ocr_allowlist": str(roi.OCR_allowlist),
-                    "main_contour": _contour_to_list(roi.main_contour),
-                },
-                "params": {
-                    "ocr_bin_threshold": None if roi.ocr_bin_threshold is None else int(roi.ocr_bin_threshold),
-                    "cont_bin_threshold": None if roi.cont_bin_threshold is None else int(roi.cont_bin_threshold),
-                    "min_ext_cont_len": None if roi.min_ext_cont_len is None else float(roi.min_ext_cont_len),
-                },
-            },
-        }
-        for roi in multi_roi.rois.values()
-    ]
-
+        
     modes = validation_modes or {}
     rois_data = [
         {
@@ -347,13 +328,13 @@ def save_MultiROI(multi_roi: "MultiROI",
         }
         for roi in multi_roi.rois.values()
     ]
-
+    
     data = {
         "version": version,
         "reference_context_file": ref_ctx_rel,
         "rois": rois_data,
     }
-
+    
     _write_json(json_path, data)
     return json_path
 
