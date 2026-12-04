@@ -22,6 +22,8 @@ from frontend.widgets.log_panel import LogPanel
 from frontend.widgets.preview_view import PreviewView
 from frontend.widgets.linked_int_field import LinkedIntField, LinkedIntFieldRegistry
 from frontend.widgets.roi_editor import RoiEditor
+from frontend.widgets.roi_manager_panel import RoiManagerPanel
+
 from GUI.py.ROISettingsWidget import ROISettingsWidget
 
 
@@ -65,6 +67,7 @@ class MainWindow(QMainWindow):
             camera=self._camera,
             parent=self,
         )
+
         self._ref_ctrl.preview_ready.connect(self._show_canvas)
         self._ref_ctrl.params_applied.connect(self._on_params_applied)
         self._ref_ctrl.set_seed_provider(self._read_params_from_form)
@@ -73,14 +76,17 @@ class MainWindow(QMainWindow):
         self._ref_ctrl.state_changed.connect(self._on_ref_state_changed)
 
         self._roi_ctrl = ROIController(self._log_ctrl, self._app_ctx, parent=self)
-        self._roi_ctrl.roi_added.connect(self._on_roi_added)
-        self._roi_ctrl.roi_removed.connect(self._on_roi_removed)
-        self._roi_ctrl.roi_renamed.connect(self._on_roi_renamed)
-        self._roi_ctrl.rois_changed.connect(self._on_rois_changed)
-        self._roi_ctrl.selection_changed.connect(self._on_selection_changed)
+
         self._roi_ctrl.loaded.connect(self._on_rois_loaded)
         self._roi_ctrl.saved.connect(self._on_rois_saved)
         self._roi_ctrl.roi_params_changed.connect(self._on_roi_params_changed)
+
+        self._roi_panel = RoiManagerPanel(
+                    layout_target=self.ui.verticalLayout_8,
+                    spacer_target=self.ui.verticalSpacer,
+                    roi_controller=self._roi_ctrl
+                )
+        self.ui.scrollAreaWidgetContents_2.layout().addWidget(self._roi_panel)
 
         self._widgets: dict[str, ROISettingsWidget] = {}
 
@@ -298,49 +304,6 @@ class MainWindow(QMainWindow):
     # ==================================================================
     # ROI controller signals
     # ==================================================================
-    @Slot(object)
-    def _on_roi_added(self, roi):
-        w = ROISettingsWidget(self.ui.scrollAreaWidgetContents_2)
-        w.set_roi(roi)
-        w.selected.connect(self._roi_ctrl.select)
-        w.geometry_changed.connect(self._on_widget_geometry_changed)
-        w.name_changed.connect(self._on_widget_name_changed)
-        w.ocr_params_toggled.connect(self._on_ocr_toggled)
-        w.contour_params_toggled.connect(self._on_contour_toggled)
-        w.validation_changed.connect(self._on_validation_changed)
-        layout = self.ui.verticalLayout_8
-        idx = layout.indexOf(self.ui.verticalSpacer)
-        layout.insertWidget(idx, w)
-        self._widgets[roi.name] = w
-        self._log.mes(f"ROI widget added: {roi.name}")
-
-    @Slot(str)
-    def _on_roi_removed(self, name: str):
-        w = self._widgets.pop(name, None)
-        if w is not None:
-            w.setParent(None)
-            w.deleteLater()
-        if self._active_preview_name == name:
-            self._deactivate_preview()
-
-    @Slot(str, str)
-    def _on_roi_renamed(self, old: str, new: str):
-        w = self._widgets.pop(old, None)
-        if w is not None:
-            w.set_roi(self._roi_ctrl.rois[new])
-            self._widgets[new] = w
-        if self._active_preview_name == old:
-            self._active_preview_name = new
-
-    @Slot()
-    def _on_rois_changed(self):
-        # Repaint with the latest overlay (handles selection color/handles)
-        self._refresh_from_base()
-
-    @Slot(object)
-    def _on_selection_changed(self, roi):
-        for name, w in self._widgets.items():
-            w.set_selected(roi is not None and name == roi.name)
 
     @Slot(str)
     def _on_rois_saved(self, path: str):
