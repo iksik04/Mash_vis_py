@@ -130,10 +130,15 @@ class TestContours:
         assert np.array_equal(bin_img, bin_g)
         assert len(cnt_g) == len(cnt)
 
-    def test_extract_main_contour_raises_when_none_found(self):
+    def test_extract_main_contour_returns_none_when_none_found(self):
         blank = np.zeros((100, 100, 3), dtype=np.uint8)
-        with pytest.raises(ValueError, match="no contours found"):
-            ip.extract_main_contour(blank, low_threshold=128, min_length=10.0)
+        
+        # Ожидаем, что функция вернет bin_img, но None для контура и центра
+        bin_img, cnt, center = ip.extract_main_contour(blank, low_threshold=128, min_length=10.0)
+        
+        assert bin_img is not None
+        assert cnt is None
+        assert center is None
 
     def test_extract_contours_and_from_bgr(self, bgr_rect_image):
         contours, bin_img = ip.extract_contours_from_bgr(bgr_rect_image, 128, 50.0)

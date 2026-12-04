@@ -2,11 +2,14 @@
 import os
 
 import cv2
+import pytesseract
 import numpy as np
 from PySide6.QtCore import QObject, Signal
 
 from backend import constants as c
 from backend import json_process as js
+from backend import img_process as ip
+from backend.ocr import getTextFromImg
 from backend.geometry import side_midpoints, normalize_angle_deg
 from backend.roi import SingleROI, MultiROI
 
@@ -336,3 +339,68 @@ class ROIController(QObject):
         self._selected = None
         self.rois_changed.emit()
         self.selection_changed.emit(None)
+
+    # ==================================================================
+    # Preview Generation
+    # ==================================================================
+    def get_ocr_preview_image(self, name: str) -> np.ndarray | None:
+        """Generate the OCR preview image for a given ROI name."""
+        roi = self._rois.get(name)
+        ctx = self._app_ctx.ref_context
+        
+        if roi is None or ctx is None:
+            self._log.err(f"OCR preview: No ROI '{name}' or RefContext missing")
+            return None
+            
+        patch = roi.extract(ctx.bgr_img, ctx.center, delta_angle=0.0)
+        if patch is None or patch.size == 0:
+            self._log.err(f"OCR preview: cannot extract patch for '{name}'")
+            return None
+            
+        # Fallback to context defaults if ROI-specific params are not set
+        thr = roi.ocr_bin_threshold if roi.ocr_bin_threshold is not None else ctx.ref_low_threshold
+        allow = roi.OCR_allowlist or ""
+        
+        try:
+            text, prep = getTextFromImg(
+                patch,
+                ocr_bin_threshold=thr,
+                allowlist=allow,
+                debug=True,
+            )
+        except pytesseract.TesseractNotFoundError:
+            # Re-raise so the UI can show a specific "Install Tesseract" dialog
+            raise
+        except Exception as e:
+            self._log.err(f"OCR preview error for '{name}': {e}")
+            text = f"<OCR error: {e}>"
+            prep = ip.OCR_imgPreprocess(patch, thr)
+            
+        return ip._render_ocr_preview(prep, text)
+
+    def get_contour_preview_image(self, name: str) -> np.ndarray | None:
+        """Generate the contour preview image for a given ROI name."""
+        roi = self._rois.get(name)
+        ctx = self._app_ctx.ref_context
+        
+        if roi is None or ctx is None:
+            self._log.err(f"Contour preview: No ROI '{name}' or RefContext missing")
+            return None
+            
+        patch = roi.extract(ctx.bgr_img, ctx.center, delta_angle=0.0)
+        if patch is None or patch.size == 0:
+            self._log.err(f"Contour preview: cannot extract patch for '{name}'")
+            return None
+            
+        # Fallback to context defaults
+        thr = roi.cont_bin_threshold if roi.cont_bin_threshold is not None else ctx.ref_low_threshold
+        min_len = roi.min_ext_cont_len if roi.min_ext_cont_len is not None else c.MIN_EXT_CONTOUR_LENGTH
+        
+        contours, bin_img = ip.extract_contours_from_bgr(patch, thr, min_len)
+        main_cnt = ip.pick_main_contour(contours, patch.shape[1], patch.shape[0])
+
+        # CRITICAL: This was previously hidden in the UI layer. 
+        # The controller is the correct place to update the model.
+        roi.main_contour = main_cnt
+
+        return ip._render_roi_contours(bin_img, contours, main_cnt, name, thr, min_len)

@@ -10,7 +10,6 @@ from backend import constants as c
 from backend import img_process as ip
 from backend.ref_context_form import RefContextForm
 
-from backend.ocr import getTextFromImg
 
 from controllers.log_controller import LogController
 from controllers.app_context import AppContext
@@ -459,57 +458,24 @@ class MainWindow(QMainWindow):
         if canvas is not None:
             self._show_canvas(canvas)
             
+    # ==================================================================
+    # Parameter previews (OCR / contours)
+    # ==================================================================
     def _show_ocr_preview(self, name: str):
-        roi = self._roi_ctrl.rois.get(name)
-        ctx = self._app_ctx.ref_context
-        if roi is None or ctx is None:
-            return
-        patch = roi.extract(ctx.bgr_img, ctx.center, delta_angle=0.0)
-        if patch is None or patch.size == 0:
-            self._log.err(f"OCR preview: cannot extract '{name}'")
-            return
-        thr = (
-            roi.ocr_bin_threshold
-            if roi.ocr_bin_threshold is not None
-            else ctx.ref_low_threshold
-        )
-        allow = roi.OCR_allowlist or ""
+        """Delegate OCR preview generation to the controller."""
         try:
-            text, prep = getTextFromImg(
-                patch,
-                ocr_bin_threshold=thr,
-                allowlist=allow,
-                debug=True,
-            )
+            img = self._roi_ctrl.get_ocr_preview_image(name)
+            if img is not None:
+                self._preview.set_frame(img)
         except pytesseract.TesseractNotFoundError:
-            raise
-        except Exception as e:
-            text = f"<OCR error: {e}>"
-            prep = ip.OCR_imgPreprocess(patch, thr)
-        vis = ip._render_ocr_preview(prep, text)
-        self._preview.set_frame(vis)
+            self._log.err("Tesseract OCR is not installed or the path is incorrect.")
+            # Optional: You could trigger a QMessageBox here to guide the user
 
     def _show_contour_preview(self, name: str):
-        roi = self._roi_ctrl.rois.get(name)
-        ctx = self._app_ctx.ref_context
-        if roi is None or ctx is None:
-            return
-        patch = roi.extract(ctx.bgr_img, ctx.center, delta_angle=0.0)
-        if patch is None or patch.size == 0:
-            self._log.err(f"Contour preview: cannot extract '{name}'")
-            return
-        thr = roi.cont_bin_threshold if roi.cont_bin_threshold is not None \
-            else ctx.ref_low_threshold
-        min_len = roi.min_ext_cont_len if roi.min_ext_cont_len is not None \
-            else c.MIN_EXT_CONTOUR_LENGTH
-        contours, bin_img = ip.extract_contours_from_bgr(patch, thr, min_len)
-        main_cnt = ip.pick_main_contour(contours, patch.shape[1], patch.shape[0])
-
-        # Сохраняем найденный главный контур в модель SingleROI
-        roi.main_contour = main_cnt
-
-        vis = ip._render_roi_contours(bin_img, contours, main_cnt, name, thr, min_len)
-        self._preview.set_frame(vis)
+        """Delegate contour preview generation to the controller."""
+        img = self._roi_ctrl.get_contour_preview_image(name)
+        if img is not None:
+            self._preview.set_frame(img)
 
     # ==================================================================
     # Close
