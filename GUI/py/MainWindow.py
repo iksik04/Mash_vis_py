@@ -27,53 +27,44 @@ class MainWindow(QMainWindow):
         self.ui = Ui_mainWindow()
         self.ui.setupUi(self)
 
-        # --- app facade (single entry point for business logic) -----------------
+        # 1. Initialize the brain
         self.app = AppFacade(self)
 
-        # --- logging view -------------------------------------------------------
+        # 2. Initialize UI components
+        self._init_ui_components()
+
+        # 3. Wire everything together
+        self._wire_signals()
+
+        # 4. Final setup
+        self._setup_initial_state()
+        self.ui.main_img.installEventFilter(self)
+        self.ui.cancelRefContext_btn.setEnabled(False)
+        self.app.camera.start()
+
+    # ==================================================================
+    # Setup
+    # ==================================================================
+    def _init_ui_components(self):
+        # Logging & Preview
         self._log = LogPanel(self.ui.log_bar_panel)
-        self.app.log.log.connect(self._log.append)
-
-        # --- preview / camera ---------------------------------------------------
         self._preview = PreviewView(self.ui.main_img)
-        self.app.camera.frame_ready.connect(self._on_camera_frame)
-        self.app.camera.error.connect(self._on_camera_error)
-
-        # --- RefContext fields ---
+        
+        # RefContext parameter fields
         self._fields = LinkedIntFieldRegistry(self)
         self._fields.add("bin_threshold", LinkedIntField(
-            self.ui.Ref_context_bin_thereshold_slider,
-            self.ui.Ref_context_bin_thereshold_edit,
+            self.ui.Ref_context_bin_thereshold_slider, self.ui.Ref_context_bin_thereshold_edit,
             c.BT_MIN, c.BT_MAX, c.REF_CONTEXT_BIN_THRESHOLD, parent=self,
         ))
         self._fields.add("min_contour_len", LinkedIntField(
-            None,
-            self.ui.RefContext_min_contour_length_edit,
+            None, self.ui.RefContext_min_contour_length_edit,
             c.ML_MIN, c.ML_MAX, c.REF_CONTEXT_MIN_CONTOUR_LEN, parent=self,
         ))
-        self._fields.field("bin_threshold").value_changed.connect(self._on_field_changed)
-        self._fields.field("min_contour_len").value_changed.connect(self._on_field_changed)
 
-        # --- wire facade controllers to MainWindow handlers ---------------------
-        self.app.ref_context.preview_ready.connect(self._show_canvas)
-        self.app.ref_context.params_applied.connect(self._on_params_applied)
-        self.app.ref_context.set_seed_provider(self._read_params_from_form)
-        self.app.ref_context.set_form_provider(self._build_ref_context_form)
-        self.app.ref_context.loaded.connect(self._on_ref_loaded)
-        self.app.ref_context.state_changed.connect(self._on_ref_state_changed)
-
-        self.app.roi.rois_changed.connect(self._on_rois_changed)
-        self.app.roi.loaded.connect(self._on_rois_loaded)
-        self.app.roi.saved.connect(self._on_rois_saved)
-        self.app.roi.roi_params_changed.connect(self._on_roi_params_changed)
-
-        # --- ROI editor (UI) bound to facade.roi --------------------------------
+        # ROI Editor & Manager Panel
         self._roi_editor = RoiEditor(self.ui.main_img, self._preview, parent=self)
         self._roi_editor.set_controller(self.app.roi)
-        self._roi_editor.geometry_dragged.connect(self._on_geometry_dragged)
-        self._roi_editor.roi_clicked.connect(self.app.roi.select)
 
-        # --- ROI manager panel (UI) bound to facade.roi -------------------------
         self._roi_panel = RoiManagerPanel(
             layout_target=self.ui.verticalLayout_8,
             spacer_target=self.ui.verticalSpacer,
@@ -82,50 +73,46 @@ class MainWindow(QMainWindow):
             parent=self,
         )
 
+        # Preview state
+        self._active_preview: str | None = None
+        self._active_preview_name: str | None = None
+        self._last_base_canvas = None
+
+    def _wire_signals(self):
+        # Logging
+        self.app.log.log.connect(self._log.append)
+        
+        # Camera
+        self.app.camera.frame_ready.connect(self._on_camera_frame)
+        self.app.camera.error.connect(self._on_camera_error)
+
+        # RefContext fields
+        self._fields.field("bin_threshold").value_changed.connect(self._on_field_changed)
+        self._fields.field("min_contour_len").value_changed.connect(self._on_field_changed)
+
+        # Facade: RefContext
+        self.app.ref_context.preview_ready.connect(self._show_canvas)
+        self.app.ref_context.params_applied.connect(self._on_params_applied)
+        self.app.ref_context.set_seed_provider(self._read_params_from_form)
+        self.app.ref_context.set_form_provider(self._build_ref_context_form)
+        self.app.ref_context.loaded.connect(self._on_ref_loaded)
+        self.app.ref_context.state_changed.connect(self._on_ref_state_changed)
+
+        # Facade: ROI
+        self.app.roi.rois_changed.connect(self._on_rois_changed)
+        self.app.roi.loaded.connect(self._on_rois_loaded)
+        self.app.roi.saved.connect(self._on_rois_saved)
+        self.app.roi.roi_params_changed.connect(self._on_roi_params_changed)
+
+        # ROI Editor
+        self._roi_editor.geometry_dragged.connect(self._on_geometry_dragged)
+        self._roi_editor.roi_clicked.connect(self.app.roi.select)
+
+        # ROI Manager Panel
         self._roi_panel.ocr_params_toggled.connect(self._on_ocr_toggled)
         self._roi_panel.contour_params_toggled.connect(self._on_contour_toggled)
         self._roi_panel.previewed_roi_removed.connect(self._on_previewed_roi_removed)
         self._roi_panel.previewed_roi_renamed.connect(self._on_previewed_roi_renamed)
-
-        self._active_preview: str | None = None          # "ocr" | "contour" | None
-        self._active_preview_name: str | None = None
-        self._last_base_canvas = None                     # ndarray | None
-
-        # --- signals / pages ---
-        self._connect_signals()
-        self._setup_initial_state()
-        self.ui.main_img.installEventFilter(self)
-
-        self.ui.cancelRefContext_btn.setEnabled(False)
-        self.app.camera.start()
-
-    # ==================================================================
-    # Setup
-    # ==================================================================
-    def _connect_signals(self):
-        # Validation/Settings pages
-        self.ui.settings_validation_page_btns.setId(self.ui.validation_page_btn, 0)
-        self.ui.settings_validation_page_btns.setId(self.ui.settings_page_btn, 1)
-        self.ui.settings_validation_page_btns.idClicked.connect(self._on_page_btn_clicked)
-
-        # RefContext/ROIs pages
-        self.ui.RefContext_ROIs_page_btns.setId(self.ui.RefContext_page_btn, 0)
-        self.ui.RefContext_ROIs_page_btns.setId(self.ui.ROIs_page_btn, 1)
-        self.ui.RefContext_ROIs_page_btns.idClicked.connect(self._on_refcontext_rois_btn_clicked)
-
-        # RefContext buttons
-        self.ui.select_RefContext_params_btn.clicked.connect(self.app.ref_context.start_tuning)
-        self.ui.cancelRefContext_btn.clicked.connect(self.app.ref_context.cancel)
-        self.ui.saveRefContext_btn.clicked.connect(self.app.ref_context.save)
-        self.ui.loadRefContext_btn.clicked.connect(self._on_load_refcontext)
-
-        # ROI buttons
-        self.ui.addROI_btn.clicked.connect(self._on_add_roi)
-        self.ui.copyROI_btn.clicked.connect(self._on_copy_roi)
-        self.ui.delROI_btn.clicked.connect(self._on_delete_roi)
-        self.ui.saveROI_btn.clicked.connect(self._on_save_roi)
-        self.ui.loadROIs_btn.clicked.connect(self._on_load_rois)
-        self.ui.cancelROI_btn.clicked.connect(self._on_cancel_roi)
 
     def _setup_initial_state(self):
         self.ui.validation_page_btn.setChecked(True)
