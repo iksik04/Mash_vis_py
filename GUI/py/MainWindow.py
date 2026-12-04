@@ -21,7 +21,7 @@ from frontend.widgets.log_panel import LogPanel
 from frontend.widgets.preview_view import PreviewView
 from frontend.widgets.linked_int_field import LinkedIntField, LinkedIntFieldRegistry
 from frontend.widgets.roi_editor import RoiEditor
-from GUI.py.ROISettingsWidget import ROISettingsWidget
+from frontend.widgets.roi_manager_panel import RoiManagerPanel
 
 
 class MainWindow(QMainWindow):
@@ -72,21 +72,27 @@ class MainWindow(QMainWindow):
         self._ref_ctrl.state_changed.connect(self._on_ref_state_changed)
 
         self._roi_ctrl = ROIController(self._log_ctrl, self._app_ctx, parent=self)
-        self._roi_ctrl.roi_added.connect(self._on_roi_added)
-        self._roi_ctrl.roi_removed.connect(self._on_roi_removed)
-        self._roi_ctrl.roi_renamed.connect(self._on_roi_renamed)
         self._roi_ctrl.rois_changed.connect(self._on_rois_changed)
-        self._roi_ctrl.selection_changed.connect(self._on_selection_changed)
         self._roi_ctrl.loaded.connect(self._on_rois_loaded)
         self._roi_ctrl.saved.connect(self._on_rois_saved)
         self._roi_ctrl.roi_params_changed.connect(self._on_roi_params_changed)
-
-        self._widgets: dict[str, ROISettingsWidget] = {}
 
         self._roi_editor = RoiEditor(self.ui.main_img, self._preview, parent=self)
         self._roi_editor.set_controller(self._roi_ctrl)
         self._roi_editor.geometry_dragged.connect(self._on_geometry_dragged)
         self._roi_editor.roi_clicked.connect(self._roi_ctrl.select)
+
+        self._roi_panel = RoiManagerPanel(
+            layout_target=self.ui.verticalLayout_8,
+            spacer_target=self.ui.verticalSpacer,
+            roi_controller=self._roi_ctrl,
+            log=self._log_ctrl,
+            parent=self,
+        )
+        self._roi_panel.ocr_params_toggled.connect(self._on_ocr_toggled)
+        self._roi_panel.contour_params_toggled.connect(self._on_contour_toggled)
+        self._roi_panel.previewed_roi_removed.connect(self._on_previewed_roi_removed)
+        self._roi_panel.previewed_roi_renamed.connect(self._on_previewed_roi_renamed)
 
         self._active_preview: str | None = None          # "ocr" | "contour" | None
         self._active_preview_name: str | None = None
@@ -209,7 +215,7 @@ class MainWindow(QMainWindow):
         # On LOADED->IDLE (cancel), drop ROI state too
         if state == RefContextController.IDLE:
             self._roi_ctrl.clear()
-            self._clear_roi_widgets()
+            self._roi_panel.clear()
             self._last_base_canvas = None
 
     @Slot()
@@ -278,10 +284,7 @@ class MainWindow(QMainWindow):
     @Slot()
     def _on_save_roi(self):
         json_name = self.ui.ROIs_filename_edit.text().strip() or c.MULTIROI_JSON_NAME
-        modes = {
-            name: w.validation_mode()
-            for name, w in self._widgets.items()
-        }
+        modes = self._roi_panel.get_validation_modes()
         self._roi_ctrl.save(json_name, validation_modes=modes)
 
     @Slot()
@@ -294,52 +297,24 @@ class MainWindow(QMainWindow):
             return
         self._roi_ctrl.load(path)
 
-    # ==================================================================
-    # ROI controller signals
-    # ==================================================================
-    @Slot(object)
-    def _on_roi_added(self, roi):
-        w = ROISettingsWidget(self.ui.scrollAreaWidgetContents_2)
-        w.set_roi(roi)
-        w.selected.connect(self._roi_ctrl.select)
-        w.geometry_changed.connect(self._on_widget_geometry_changed)
-        w.name_changed.connect(self._on_widget_name_changed)
-        w.ocr_params_toggled.connect(self._on_ocr_toggled)
-        w.contour_params_toggled.connect(self._on_contour_toggled)
-        w.validation_changed.connect(self._on_validation_changed)
-        layout = self.ui.verticalLayout_8
-        idx = layout.indexOf(self.ui.verticalSpacer)
-        layout.insertWidget(idx, w)
-        self._widgets[roi.name] = w
-        self._log.mes(f"ROI widget added: {roi.name}")
-
     @Slot(str)
-    def _on_roi_removed(self, name: str):
-        w = self._widgets.pop(name, None)
-        if w is not None:
-            w.setParent(None)
-            w.deleteLater()
+    def _on_previewed_roi_removed(self, name: str) -> None:
         if self._active_preview_name == name:
             self._deactivate_preview()
 
     @Slot(str, str)
-    def _on_roi_renamed(self, old: str, new: str):
-        w = self._widgets.pop(old, None)
-        if w is not None:
-            w.set_roi(self._roi_ctrl.rois[new])
-            self._widgets[new] = w
+    def _on_previewed_roi_renamed(self, old: str, new: str) -> None:
         if self._active_preview_name == old:
             self._active_preview_name = new
+
+    # ==================================================================
+    # ROI controller signals
+    # ==================================================================
 
     @Slot()
     def _on_rois_changed(self):
         # Repaint with the latest overlay (handles selection color/handles)
         self._refresh_from_base()
-
-    @Slot(object)
-    def _on_selection_changed(self, roi):
-        for name, w in self._widgets.items():
-            w.set_selected(roi is not None and name == roi.name)
 
     @Slot(str)
     def _on_rois_saved(self, path: str):
@@ -347,13 +322,11 @@ class MainWindow(QMainWindow):
 
     @Slot(str)
     def _on_rois_loaded(self, path: str):
-        self._clear_roi_widgets()
-        self._widgets.clear()
-        for roi in self._roi_ctrl.rois.values():
-            self._on_roi_added(roi)
+        self._roi_panel.clear()
+        # roi_ctrl.load() already populated self._roi_ctrl.rois and emitted
+        # roi_added for each one, which RoiManagerPanel handled automatically.
         self.ui.ROIs_filename_edit.setText(os.path.basename(path))
         self._roi_editor.reset_zoom()
-        # Force repaint of the BGR canvas from loaded context
         canvas = self._base_canvas()
         if canvas is not None:
             self._show_canvas(canvas)
@@ -365,53 +338,26 @@ class MainWindow(QMainWindow):
         elif self._active_preview == "contour" and self._active_preview_name == roi.name:
             self._show_contour_preview(roi.name)
 
-    def _clear_roi_widgets(self):
-        for w in self._widgets.values():
-            w.setParent(None)
-            w.deleteLater()
-        self._widgets.clear()
-
     # ==================================================================
     # Widget <-> controller bridge
     # ==================================================================
-    @Slot(str, dict)
-    def _on_widget_geometry_changed(self, name: str, kw: dict):
-        self._roi_ctrl.update_geometry(name, **kw)
-
-    @Slot(str, str)
-    def _on_widget_name_changed(self, old: str, new: str):
-        if not self._roi_ctrl.rename(old, new):
-            # revert field text
-            w = self._widgets.get(old)
-            roi = self._roi_ctrl.rois.get(old)
-            if w is not None and roi is not None:
-                w.set_roi(roi)
 
     @Slot(str, dict)
     def _on_geometry_dragged(self, name: str, kw: dict):
         # Model first, then sync the widget fields (no emit)
         self._roi_ctrl.update_geometry(name, **kw)
-        w = self._widgets.get(name)
+        w = self._roi_panel.get_widget(name)
         if w is not None:
             w.apply_geometry(**kw)
-
-    @Slot(str, dict)
-    def _on_validation_changed(self, name: str, kw: dict):
-        self._roi_ctrl.update_validation(
-            name,
-            ocr_allowlist=kw.get("allowlist"),
-            ocr_bin_threshold=kw.get("ocr_bt", ...),
-            cont_bin_threshold=kw.get("cont_bt", ...),
-        )
 
     # ==================================================================
     # Parameter previews (OCR / contours)
     # ==================================================================
     @Slot(str, bool)
     def _on_ocr_toggled(self, name: str, on: bool):
-        w = self._widgets.get(name)
+        w = self._roi_panel.get_widget(name)
         if on:
-            # Сбрасываем контур только внутри ЭТОГО же ROI
+            # Uncheck contour button if it's checked
             if w is not None and w.ui.select_contour_params_btn.isChecked():
                 w.ui.select_contour_params_btn.setChecked(False)
             self._active_preview = "ocr"
@@ -423,9 +369,9 @@ class MainWindow(QMainWindow):
 
     @Slot(str, bool)
     def _on_contour_toggled(self, name: str, on: bool):
-        w = self._widgets.get(name)
+        w = self._roi_panel.get_widget(name)
         if on:
-            # Сбрасываем OCR только внутри ЭТОГО же ROI
+            # Uncheck OCR button if it's checked
             if w is not None and w.ui.select_OCR_params_btn.isChecked():
                 w.ui.select_OCR_params_btn.setChecked(False)
             self._active_preview = "contour"
@@ -436,8 +382,8 @@ class MainWindow(QMainWindow):
                 self._fallback_or_deactivate_preview()
 
     def _fallback_or_deactivate_preview(self):
-        """Если закрыли активное превью, переключаемся на другой ROI с открытой панелью или выключаем превью."""
-        for other_name, w in self._widgets.items():
+        """Switch to another ROI with an open panel, or deactivate preview."""
+        for other_name, w in self._roi_panel.get_all_widgets().items():
             mode = w.validation_mode()
             if mode == "ocr":
                 self._active_preview = "ocr"
