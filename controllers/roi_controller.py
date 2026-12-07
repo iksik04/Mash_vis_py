@@ -9,6 +9,8 @@ from PySide6.QtCore import QObject, Signal
 from backend import constants as c
 from backend import json_process as js
 from backend import img_process as ip
+from backend import img_preprocess_for as prep
+from backend import render
 from backend.ocr import getTextFromImg
 from backend.geometry import side_midpoints, normalize_angle_deg
 from backend.models.roi import SingleROI, MultiROI
@@ -371,9 +373,9 @@ class ROIController(QObject):
         except Exception as e:
             self._log.err(f"OCR preview error for '{name}': {e}")
             text = f"<OCR error: {e}>"
-            prep = ip.OCR_imgPreprocess(patch, thr)
+            prep = prep.OCR_imgPreprocess(patch, thr)
             
-        return ip._render_ocr_preview(prep, text)
+        return render._render_ocr_preview(prep, text)
 
     def get_contour_preview_image(self, name: str) -> np.ndarray | None:
         """Generate the contour preview image for a given ROI name."""
@@ -400,4 +402,4 @@ class ROIController(QObject):
         # The controller is the correct place to update the model.
         roi.main_contour = main_cnt
 
-        return ip._render_roi_contours(bin_img, contours, main_cnt, name, thr, min_len)
+        return render._render_roi_contours(bin_img, contours, main_cnt, name, thr, min_len)

@@ -1,7 +1,7 @@
 import pytesseract
 pytesseract.pytesseract.tesseract_cmd = r"C:\Users\pkirill\AppData\Local\Tesseract-OCR\tesseract.exe"
 
-from . import img_process as ip
+from . import img_preprocess_for as prep
 from . import constants as c
 
 _OCR_LANG = "eng"
@@ -12,7 +12,7 @@ _OCR_PSM = 6
 """
 Recognize text on a BGR image.
 
-The image is preprocessed by `img_process.OCR_imgPreprocess` (hard
+The image is preprocessed by `img_preprocess_for.OCR_imgPreprocess` (hard
 binarization with `ocr_bin_threshold`, auto-upscale of small images),
 then passed to Tesseract.
 
@@ -47,7 +47,7 @@ prep_img : np.ndarray  (only when debug=True)
 def getTextFromImg(img, ocr_bin_threshold, allowlist=c.OCR_TEST_ALLOWLIST,
                    lang=_OCR_LANG, psm=_OCR_PSM, oem=_OCR_OEM,
                    min_side=200, debug=False):
-    prep_img = ip.OCR_imgPreprocess(img, ocr_bin_threshold,
+    prep_img = prep.OCR_imgPreprocess(img, ocr_bin_threshold,
                                     min_side=min_side, debug=False)
 
     config_parts = [f"--oem {int(oem)}", f"--psm {int(psm)}"]
