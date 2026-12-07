@@ -1,6 +1,6 @@
 from PySide6.QtCore import QObject, Signal, Slot
 
-from backend import img_process as ip
+from backend import render
 from backend import json_process as js
 from backend import constants as c
 from backend.ref_context_session import RefContextSession
@@ -194,7 +194,7 @@ class RefContextController(QObject):
         self._set_state(self.LOADED)
 
         self._render_preview(
-            ip.render_img(
+            render.render_img(
                 image=ctx.bgr_img,
                 contours=[ctx.ext_contour],
                 center=True,
@@ -246,7 +246,7 @@ class RefContextController(QObject):
         self._set_state(self.LOADED)
 
         self._render_preview(
-            ip.render_img(
+            render.render_img(
                 image=ctx.bgr_img,
                 contours=[ctx.ext_contour],
                 center=True,

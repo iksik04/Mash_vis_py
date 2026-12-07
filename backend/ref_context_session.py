@@ -1,7 +1,7 @@
 import numpy as np
 
 from . import constants as c
-from . import img_process as ip
+from . import render
 from .models.img_context import RefImgContext
 
 
@@ -80,7 +80,7 @@ class RefContextSession:
     def preview_canvas(self) -> np.ndarray:
         """Binarized frame with the main contour rendered (BGR)."""
         cnt = self._context.ext_contour
-        return ip.render_img(
+        return render.render_img(
             image=self._context.bin_img,
             contours=[cnt] if cnt is not None else None,
             center=cnt is not None,

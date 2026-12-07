@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QMainWindow, QFileDialog
 
 from ..main_wind import Ui_mainWindow
 from backend import constants as c
-from backend import img_process as ip
+from backend import render
 from backend.ref_context_form import RefContextForm
 
 from core.app_facade import AppFacade
@@ -179,7 +179,7 @@ class MainWindow(QMainWindow):
         ctx = self.app.app_ctx.ref_context
         if ctx is None:
             return None
-        return ip.render_img(image=ctx.bgr_img, contours=[ctx.ext_contour], center=True)
+        return render.render_img(image=ctx.bgr_img, contours=[ctx.ext_contour], center=True)
 
     def _show_canvas(self, canvas):
         """Render `canvas` with the current ROI overlay (if any) into PreviewView."""
