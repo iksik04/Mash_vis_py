@@ -97,7 +97,7 @@ class MainWindow(QMainWindow):
             return
 
         try:
-            multi_roi = js.read_MultiROI(c.MULTIROI_JSON_PATH)
+            multi_roi = js.read_MultiROI("presets/ref_ROIs/Test_example_ROIs.json")
             result = validation.validate(frame, multi_roi)
             canvases = visualize.render_validation_result(frame, result, multi_roi)
             self._show_live = False         # freeze live feed, keep result on screen

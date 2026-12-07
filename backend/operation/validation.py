@@ -96,14 +96,14 @@ def checkROIsymbols(cur_rois, multi_roi, tess_allowlist=c.OCR_TEST_ALLOWLIST):
 
         thr = roi.ocr_bin_threshold if roi.ocr_bin_threshold is not None \
               else multi_roi.reference.ref_low_threshold
+        if roi.OCR_allowlist != "None":
+            text = getTextFromImg(cur_patch,
+                                ocr_bin_threshold=thr,
+                                allowlist=tess_allowlist)
 
-        text = getTextFromImg(cur_patch,
-                              ocr_bin_threshold=thr,
-                              allowlist=tess_allowlist)
-
-        results[name] = (text != "" and text == roi.OCR_allowlist)
-        info[name] = {"expected": roi.OCR_allowlist, "recognized": text}
-        texts[name] = text
+            results[name] = (text != "" and text == roi.OCR_allowlist)
+            info[name] = {"expected": roi.OCR_allowlist, "recognized": text}
+            texts[name] = text
     return results, info, texts
 
 
