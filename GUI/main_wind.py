@@ -97,6 +97,53 @@ class Ui_mainWindow(object):
         self.verticalLayout_3.setContentsMargins(0, 0, 0, 0)
         self.widget_3 = QWidget(self.validation_page)
         self.widget_3.setObjectName(u"widget_3")
+        self.verticalLayout_9 = QVBoxLayout(self.widget_3)
+        self.verticalLayout_9.setSpacing(0)
+        self.verticalLayout_9.setObjectName(u"verticalLayout_9")
+        self.verticalLayout_9.setContentsMargins(0, 0, 0, 0)
+        self.validation_bar = QWidget(self.widget_3)
+        self.validation_bar.setObjectName(u"validation_bar")
+        self.validation_bar.setMinimumSize(QSize(0, 0))
+        self.validation_bar.setMaximumSize(QSize(16777215, 40))
+        self.validation_bar.setStyleSheet(u"background-color:  rgb(189, 189, 189);")
+        self.horizontalLayout_10 = QHBoxLayout(self.validation_bar)
+        self.horizontalLayout_10.setSpacing(0)
+        self.horizontalLayout_10.setObjectName(u"horizontalLayout_10")
+        self.horizontalLayout_10.setContentsMargins(0, 0, 0, 0)
+        self.horizontalSpacer_6 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_10.addItem(self.horizontalSpacer_6)
+
+        self.start_btn = QPushButton(self.validation_bar)
+        self.start_btn.setObjectName(u"start_btn")
+        sizePolicy1.setHeightForWidth(self.start_btn.sizePolicy().hasHeightForWidth())
+        self.start_btn.setSizePolicy(sizePolicy1)
+
+        self.horizontalLayout_10.addWidget(self.start_btn)
+
+        self.stop_btn = QPushButton(self.validation_bar)
+        self.stop_btn.setObjectName(u"stop_btn")
+        sizePolicy2.setHeightForWidth(self.stop_btn.sizePolicy().hasHeightForWidth())
+        self.stop_btn.setSizePolicy(sizePolicy2)
+
+        self.horizontalLayout_10.addWidget(self.stop_btn)
+
+
+        self.verticalLayout_9.addWidget(self.validation_bar)
+
+        self.main_img_2 = QLabel(self.widget_3)
+        self.main_img_2.setObjectName(u"main_img_2")
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Ignored)
+        sizePolicy4.setHorizontalStretch(0)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.main_img_2.sizePolicy().hasHeightForWidth())
+        self.main_img_2.setSizePolicy(sizePolicy4)
+        self.main_img_2.setMinimumSize(QSize(1000, 0))
+        self.main_img_2.setScaledContents(False)
+        self.main_img_2.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.verticalLayout_9.addWidget(self.main_img_2)
+
 
         self.verticalLayout_3.addWidget(self.widget_3)
 
@@ -115,9 +162,6 @@ class Ui_mainWindow(object):
         self.splitter.setChildrenCollapsible(False)
         self.main_img = QLabel(self.splitter)
         self.main_img.setObjectName(u"main_img")
-        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Ignored)
-        sizePolicy4.setHorizontalStretch(0)
-        sizePolicy4.setVerticalStretch(0)
         sizePolicy4.setHeightForWidth(self.main_img.sizePolicy().hasHeightForWidth())
         self.main_img.setSizePolicy(sizePolicy4)
         self.main_img.setMinimumSize(QSize(1000, 0))
@@ -335,52 +379,6 @@ class Ui_mainWindow(object):
 
         self.verticalLayout_6.addWidget(self.widget_6)
 
-        self.widget_7 = QWidget(self.RefContext_page)
-        self.widget_7.setObjectName(u"widget_7")
-        sizePolicy5.setHeightForWidth(self.widget_7.sizePolicy().hasHeightForWidth())
-        self.widget_7.setSizePolicy(sizePolicy5)
-        self.widget_7.setMinimumSize(QSize(0, 50))
-        self.widget_7.setMaximumSize(QSize(16777215, 50))
-        self.horizontalLayout_10 = QHBoxLayout(self.widget_7)
-        self.horizontalLayout_10.setObjectName(u"horizontalLayout_10")
-        self.label_7 = QLabel(self.widget_7)
-        self.label_7.setObjectName(u"label_7")
-
-        self.horizontalLayout_10.addWidget(self.label_7)
-
-        self.Ref_context_bin_thereshold_edit = QLineEdit(self.widget_7)
-        self.Ref_context_bin_thereshold_edit.setObjectName(u"Ref_context_bin_thereshold_edit")
-        sizePolicy9 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        sizePolicy9.setHorizontalStretch(0)
-        sizePolicy9.setVerticalStretch(0)
-        sizePolicy9.setHeightForWidth(self.Ref_context_bin_thereshold_edit.sizePolicy().hasHeightForWidth())
-        self.Ref_context_bin_thereshold_edit.setSizePolicy(sizePolicy9)
-        self.Ref_context_bin_thereshold_edit.setMaximumSize(QSize(100, 16777215))
-
-        self.horizontalLayout_10.addWidget(self.Ref_context_bin_thereshold_edit)
-
-        self.Ref_context_bin_thereshold_slider = QSlider(self.widget_7)
-        self.Ref_context_bin_thereshold_slider.setObjectName(u"Ref_context_bin_thereshold_slider")
-        sizePolicy8.setHeightForWidth(self.Ref_context_bin_thereshold_slider.sizePolicy().hasHeightForWidth())
-        self.Ref_context_bin_thereshold_slider.setSizePolicy(sizePolicy8)
-        self.Ref_context_bin_thereshold_slider.setMinimumSize(QSize(200, 0))
-        self.Ref_context_bin_thereshold_slider.setMaximumSize(QSize(200, 16777215))
-        self.Ref_context_bin_thereshold_slider.setMaximum(255)
-        self.Ref_context_bin_thereshold_slider.setValue(127)
-        self.Ref_context_bin_thereshold_slider.setTracking(True)
-        self.Ref_context_bin_thereshold_slider.setOrientation(Qt.Orientation.Horizontal)
-        self.Ref_context_bin_thereshold_slider.setTickPosition(QSlider.TickPosition.TicksAbove)
-        self.Ref_context_bin_thereshold_slider.setTickInterval(10)
-
-        self.horizontalLayout_10.addWidget(self.Ref_context_bin_thereshold_slider)
-
-        self.horizontalSpacer_6 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_10.addItem(self.horizontalSpacer_6)
-
-
-        self.verticalLayout_6.addWidget(self.widget_7)
-
         self.widget_8 = QWidget(self.RefContext_page)
         self.widget_8.setObjectName(u"widget_8")
         sizePolicy5.setHeightForWidth(self.widget_8.sizePolicy().hasHeightForWidth())
@@ -408,6 +406,52 @@ class Ui_mainWindow(object):
 
 
         self.verticalLayout_6.addWidget(self.widget_8)
+
+        self.widget_7 = QWidget(self.RefContext_page)
+        self.widget_7.setObjectName(u"widget_7")
+        sizePolicy5.setHeightForWidth(self.widget_7.sizePolicy().hasHeightForWidth())
+        self.widget_7.setSizePolicy(sizePolicy5)
+        self.widget_7.setMinimumSize(QSize(0, 50))
+        self.widget_7.setMaximumSize(QSize(16777215, 50))
+        self.horizontalLayout_12 = QHBoxLayout(self.widget_7)
+        self.horizontalLayout_12.setObjectName(u"horizontalLayout_12")
+        self.label_9 = QLabel(self.widget_7)
+        self.label_9.setObjectName(u"label_9")
+
+        self.horizontalLayout_12.addWidget(self.label_9)
+
+        self.Ref_context_bin_thereshold_edit = QLineEdit(self.widget_7)
+        self.Ref_context_bin_thereshold_edit.setObjectName(u"Ref_context_bin_thereshold_edit")
+        sizePolicy9 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy9.setHorizontalStretch(0)
+        sizePolicy9.setVerticalStretch(0)
+        sizePolicy9.setHeightForWidth(self.Ref_context_bin_thereshold_edit.sizePolicy().hasHeightForWidth())
+        self.Ref_context_bin_thereshold_edit.setSizePolicy(sizePolicy9)
+        self.Ref_context_bin_thereshold_edit.setMaximumSize(QSize(100, 16777215))
+
+        self.horizontalLayout_12.addWidget(self.Ref_context_bin_thereshold_edit)
+
+        self.Ref_context_bin_thereshold_slider = QSlider(self.widget_7)
+        self.Ref_context_bin_thereshold_slider.setObjectName(u"Ref_context_bin_thereshold_slider")
+        sizePolicy8.setHeightForWidth(self.Ref_context_bin_thereshold_slider.sizePolicy().hasHeightForWidth())
+        self.Ref_context_bin_thereshold_slider.setSizePolicy(sizePolicy8)
+        self.Ref_context_bin_thereshold_slider.setMinimumSize(QSize(200, 0))
+        self.Ref_context_bin_thereshold_slider.setMaximumSize(QSize(200, 16777215))
+        self.Ref_context_bin_thereshold_slider.setMaximum(255)
+        self.Ref_context_bin_thereshold_slider.setValue(127)
+        self.Ref_context_bin_thereshold_slider.setTracking(True)
+        self.Ref_context_bin_thereshold_slider.setOrientation(Qt.Orientation.Horizontal)
+        self.Ref_context_bin_thereshold_slider.setTickPosition(QSlider.TickPosition.TicksAbove)
+        self.Ref_context_bin_thereshold_slider.setTickInterval(10)
+
+        self.horizontalLayout_12.addWidget(self.Ref_context_bin_thereshold_slider)
+
+        self.horizontalSpacer_7 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_12.addItem(self.horizontalSpacer_7)
+
+
+        self.verticalLayout_6.addWidget(self.widget_7)
 
         self.verticalSpacer_2 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
@@ -512,7 +556,7 @@ class Ui_mainWindow(object):
         self.scrollArea_2.setWidgetResizable(True)
         self.scrollAreaWidgetContents_2 = QWidget()
         self.scrollAreaWidgetContents_2.setObjectName(u"scrollAreaWidgetContents_2")
-        self.scrollAreaWidgetContents_2.setGeometry(QRect(0, 0, 542, 465))
+        self.scrollAreaWidgetContents_2.setGeometry(QRect(0, 0, 130, 56))
         self.verticalLayout_8 = QVBoxLayout(self.scrollAreaWidgetContents_2)
         self.verticalLayout_8.setObjectName(u"verticalLayout_8")
         self.verticalLayout_8.setContentsMargins(0, 0, 0, 0)
@@ -580,8 +624,8 @@ class Ui_mainWindow(object):
 
         self.retranslateUi(mainWindow)
 
-        self.validation_settings_stacked.setCurrentIndex(1)
-        self.RefContext_ROI_stacked.setCurrentIndex(1)
+        self.validation_settings_stacked.setCurrentIndex(0)
+        self.RefContext_ROI_stacked.setCurrentIndex(0)
 
 
         QMetaObject.connectSlotsByName(mainWindow)
@@ -591,6 +635,9 @@ class Ui_mainWindow(object):
         mainWindow.setWindowTitle(QCoreApplication.translate("mainWindow", u"Form", None))
         self.validation_page_btn.setText(QCoreApplication.translate("mainWindow", u"Validation", None))
         self.settings_page_btn.setText(QCoreApplication.translate("mainWindow", u"Settings", None))
+        self.start_btn.setText(QCoreApplication.translate("mainWindow", u"Start", None))
+        self.stop_btn.setText(QCoreApplication.translate("mainWindow", u"Stop", None))
+        self.main_img_2.setText(QCoreApplication.translate("mainWindow", u"TextLabel", None))
         self.main_img.setText(QCoreApplication.translate("mainWindow", u"TextLabel", None))
         self.RefContext_page_btn.setText(QCoreApplication.translate("mainWindow", u"RefContext", None))
         self.ROIs_page_btn.setText(QCoreApplication.translate("mainWindow", u"ROIs", None))
@@ -602,10 +649,10 @@ class Ui_mainWindow(object):
         self.label_5.setText(QCoreApplication.translate("mainWindow", u"Ref_bin_img_name:", None))
         self.select_RefContext_params_btn.setText("")
         self.label_6.setText(QCoreApplication.translate("mainWindow", u"Params:", None))
-        self.label_7.setText(QCoreApplication.translate("mainWindow", u"bin_thereshold:", None))
-        self.Ref_context_bin_thereshold_edit.setText(QCoreApplication.translate("mainWindow", u"127", None))
         self.label_8.setText(QCoreApplication.translate("mainWindow", u"min_contour_length:", None))
         self.RefContext_min_contour_length_edit.setText(QCoreApplication.translate("mainWindow", u"500", None))
+        self.label_9.setText(QCoreApplication.translate("mainWindow", u"bin_thereshold:", None))
+        self.Ref_context_bin_thereshold_edit.setText(QCoreApplication.translate("mainWindow", u"127", None))
         self.addROI_btn.setText("")
         self.copyROI_btn.setText("")
         self.delROI_btn.setText("")

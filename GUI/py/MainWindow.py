@@ -146,6 +146,10 @@ class MainWindow(QMainWindow):
         self.ui.loadROIs_btn.clicked.connect(self._on_load_rois)
         self.ui.cancelROI_btn.clicked.connect(self._on_cancel_roi)
 
+        # Validation btns
+        self.ui.start_btn.clicked.connect(self._on_start_validation)
+        self.ui.stop_btn.clicked.connect(self._on_stop_validation)
+
     def _setup_initial_state(self):
         self.ui.validation_page_btn.setChecked(True)
         self.ui.validation_settings_stacked.setCurrentIndex(0)
@@ -492,3 +496,13 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         self.app.camera.stop()
         super().closeEvent(event)
+
+    # ==================================================================
+    # Validation
+    # ==================================================================
+
+    def _on_start_validation(self):
+        self._log.mes("Validation started")
+
+    def _on_stop_validation(self):
+        self._log.mes("Validation stopped")
