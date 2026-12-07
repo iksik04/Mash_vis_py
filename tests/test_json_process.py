@@ -11,7 +11,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from backend import json_process as jp
 from backend.img_process import RefImgContext
-from backend.roi import SingleROI, MultiROI
+from backend.models.roi import SingleROI, MultiROI
 
 
 # =====================================================================

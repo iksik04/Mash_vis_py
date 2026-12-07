@@ -11,7 +11,7 @@ from backend import json_process as js
 from backend import img_process as ip
 from backend.ocr import getTextFromImg
 from backend.geometry import side_midpoints, normalize_angle_deg
-from backend.roi import SingleROI, MultiROI
+from backend.models.roi import SingleROI, MultiROI
 
 from controllers.app_context import AppContext
 from controllers.log_controller import LogController

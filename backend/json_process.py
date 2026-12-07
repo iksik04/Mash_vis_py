@@ -2,8 +2,8 @@ import json, os
 import cv2
 import numpy as np
 
-from .img_process import RefImgContext
-from .roi import MultiROI, SingleROI
+from .models.img_context import RefImgContext
+from .models.roi import MultiROI, SingleROI
 from . import constants as c
 
 

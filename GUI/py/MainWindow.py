@@ -278,7 +278,6 @@ class MainWindow(QMainWindow):
 
     @Slot(str)
     def _on_ref_state_changed(self, state: str):
-        # On LOADED->IDLE (cancel), drop ROI state too
         if state == RefContextController.IDLE:
             self.app.roi.clear()
             self._roi_panel.clear()

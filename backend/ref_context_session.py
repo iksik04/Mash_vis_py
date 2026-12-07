@@ -2,6 +2,7 @@ import numpy as np
 
 from . import constants as c
 from . import img_process as ip
+from .models.img_context import RefImgContext
 
 
 class RefContextSession:
@@ -20,7 +21,7 @@ class RefContextSession:
         self._frame = frame.copy()
         self.bin_threshold: int = c.REF_CONTEXT_BIN_THRESHOLD
         self.min_contour_len: int = c.REF_CONTEXT_MIN_CONTOUR_LEN
-        self._context: ip.RefImgContext | None = None
+        self._context: RefImgContext | None = None
         self.rebuild()
 
     # ------------------------------------------------------------------
@@ -29,7 +30,7 @@ class RefContextSession:
         return self._frame
 
     @property
-    def context(self) -> ip.RefImgContext:
+    def context(self) -> RefImgContext:
         return self._context
 
     # ------------------------------------------------------------------
@@ -60,9 +61,9 @@ class RefContextSession:
             raise
         return True
 
-    def rebuild(self) -> ip.RefImgContext:
+    def rebuild(self) -> RefImgContext:
         """Rebuild RefImgContext from the frozen frame and current params."""
-        ctx = ip.RefImgContext(
+        ctx = RefImgContext(
             bgr_img=self._frame,
             ref_low_threshold=self.bin_threshold,
             min_ext_contour_length=self.min_contour_len,

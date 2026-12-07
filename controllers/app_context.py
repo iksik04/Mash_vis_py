@@ -1,6 +1,6 @@
 from PySide6.QtCore import QObject, Signal
-from backend.img_process import RefImgContext
-from backend.roi import MultiROI
+from backend.models.img_context import RefImgContext
+from backend.models.roi import MultiROI
 
 class AppContext(QObject):
     """Active RefContext + MultiROI + path to the RefContext JSON.
