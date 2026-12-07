@@ -103,7 +103,7 @@ def _resize_for_preview(img, cam_height=None):
     return cv2.resize(img, (new_w, new_h), interpolation=interp)
 
 
-def _render_roi_contours(patch, contours, main_cnt, name, thr, min_len,  scale=5):
+def render_roi_contours(patch, contours, main_cnt, name, thr, min_len,  scale=5):
     vis = cv2.resize(
         patch, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST
     )
@@ -118,7 +118,7 @@ def _render_roi_contours(patch, contours, main_cnt, name, thr, min_len,  scale=5
     return vis
 
 
-def _render_ocr_preview(prep_img, text):
+def render_ocr_preview(prep_img, text):
     vis = _resize_for_preview(prep_img)
     if vis.ndim == 2:
         vis = cv2.cvtColor(vis, cv2.COLOR_GRAY2BGR)

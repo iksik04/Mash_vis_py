@@ -15,8 +15,6 @@ class CameraController(QObject):
         self._worker.error.connect(self.error)
 
     def _on_worker_frame(self, frame):
-        # _paused_out проверяется в GUI-потоке: хвостовые кадры,
-        # пришедшие из очереди после pause(), отбрасываются.
         if self._paused_out:
             return
         self.frame_ready.emit(frame)

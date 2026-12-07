@@ -339,9 +339,9 @@ class ROIController(QObject):
         self.rois_changed.emit()
         self.selection_changed.emit(None)
 
-    # ==================================================================
+    #-------------------------------------------------------------------
     # Preview Generation
-    # ==================================================================
+    #-------------------------------------------------------------------
     def get_ocr_preview_image(self, name: str) -> np.ndarray | None:
         """Generate the OCR preview image for a given ROI name."""
         roi = self._rois.get(name)
@@ -375,7 +375,7 @@ class ROIController(QObject):
             text = f"<OCR error: {e}>"
             prep = prep.OCR_imgPreprocess(patch, thr)
             
-        return render._render_ocr_preview(prep, text)
+        return render.render_ocr_preview(prep, text)
 
     def get_contour_preview_image(self, name: str) -> np.ndarray | None:
         """Generate the contour preview image for a given ROI name."""
@@ -402,4 +402,4 @@ class ROIController(QObject):
         # The controller is the correct place to update the model.
         roi.main_contour = main_cnt
 
-        return render._render_roi_contours(bin_img, contours, main_cnt, name, thr, min_len)
+        return render.render_roi_contours(bin_img, contours, main_cnt, name, thr, min_len)

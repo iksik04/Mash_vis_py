@@ -29,6 +29,9 @@ def get_angle(img1, img2):
 
     return float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
 
+#------------------------------------------------------------------------------------
+# Contours
+#------------------------------------------------------------------------------------
 
 """
 Binarize the image, find external contours, filter by arc length,
@@ -102,6 +105,10 @@ def pick_main_contour(contours, patch_w, patch_h):
     if not filtered:
         return None
     return max(filtered, key=lambda c: cv2.arcLength(c, True))
+
+#------------------------------------------------------------------------------------
+# Filters
+#------------------------------------------------------------------------------------
 
 """
 Sharpen `frame` via detail enhancement and an optional unsharp kernel.
